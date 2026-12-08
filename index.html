@@ -3,26 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tea Factory - Palletizing Tracker</title>
+  <title>Gross Weight Monitoring Report</title>
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3681/3681705.png">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3681/3681705.png">
   <style>
     :root {
       --primary: #1a66cc;
       --green: #188038;
+      --amber: #d97706;
+      --danger: #dc2626;
       --border: #cbd5e1;
-      --bg: #f4f6f9;
+      --dark-border: #334155;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 6px;
+      padding: 6px 6px 74px 6px;
       background: var(--bg);
       color: var(--text);
       font-size: 13px;
     }
 
-    /* Top Toolbar (Screenshot Style) */
+    /* Clean Report Heading */
+    .report-header {
+      background: #fff;
+      border: 1.5px solid var(--dark-border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    .report-header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -33,14 +54,6 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 6px;
-    }
-    .live-badge {
-      color: var(--primary);
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-right: 4px;
     }
     .btn {
       padding: 5px 10px;
@@ -58,18 +71,20 @@
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
-    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-amber { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
     .btn-active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     input, select {
-      padding: 5px 8px;
+      padding: 6px 8px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 12px;
       background: #fff;
+      width: 100%;
     }
 
-    /* Second Row: Page/Line Tabs & Order Summary Pill */
+    /* Sheet Tabs Bar */
     .tabs-bar {
       display: flex;
       flex-wrap: wrap;
@@ -87,66 +102,80 @@
       gap: 8px;
       border: 1.5px solid var(--primary);
       border-radius: 8px;
-      padding: 3px 10px;
+      padding: 4px 10px;
       background: #eff6ff;
       font-weight: 700;
       margin-right: auto;
+      flex-wrap: wrap;
     }
-    .summary-count {
-      color: var(--primary);
-      font-size: 16px;
+    .summary-count { color: var(--primary); font-size: 15px; }
+
+    /* Section Card */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0 0 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
     }
 
-    /* Data Entry Bar */
+    /* Data Entry Grid */
     .entry-panel {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
-      background: var(--card);
-      padding: 8px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 6px;
       align-items: end;
     }
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    .field-group { display: flex; flex-direction: column; gap: 3px; }
+    .field-group label { font-size: 11px; font-weight: 700; color: #475569; }
+
+    /* Running Number Highlight Box */
+    .running-panel {
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
     }
-    .field-group label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
-    }
-    .qty-row {
-      display: flex;
-      gap: 4px;
-    }
-    .qty-row input {
-      width: 100%;
-      font-weight: 700;
-      font-size: 14px;
+    .preview-badge {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      text-align: center;
     }
 
-    /* Table Grid View (Screenshot Style) */
+    /* Tables */
     .table-wrap {
-      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow-x: auto;
-      max-height: 55vh;
+      max-height: 38vh;
+      margin-top: 6px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 650px;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td {
       border: 1px solid var(--border);
-      padding: 6px 8px;
+      padding: 6px 7px;
       text-align: center;
       font-size: 12px;
+      white-space: nowrap;
     }
     th {
       background: #f1f5f9;
@@ -156,127 +185,464 @@
       z-index: 2;
     }
     tr:nth-child(even) { background: #fafafa; }
+    tr.selected-row { background: #dbeafe !important; }
     .text-left { text-align: left; }
     .bold-blue { font-weight: 700; color: var(--primary); }
-    .del-btn {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
+    .bold-green { font-weight: 700; color: var(--green); }
+    .act-btn {
       border-radius: 4px;
-      padding: 2px 6px;
+      padding: 3px 7px;
       cursor: pointer;
       font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
     }
+    .sel-btn { background: #dcfce7; color: #166534; border-color: #86efac; margin-right: 3px; }
+    .edit-btn { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; margin-right: 3px; }
+    .del-btn { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 
     .footer-stats {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
+      padding: 6px 4px;
       font-weight: 700;
       color: #334155;
+      font-size: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
+
+    /* Progress Bar */
+    .progress-bg {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .progress-fill.done { background: var(--green); }
+
+    /* Summary View */
+    .summary-controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .order-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .order-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .order-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .order-badge { font-size: 15px; font-weight: 800; color: var(--primary); }
+    .pct-badge {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .pct-done { background: #dcfce7; color: #166534; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+      margin: 8px 0;
+      background: #f8fafc;
+      padding: 6px;
+      border-radius: 6px;
+    }
+    .stat-label { font-size: 10px; color: #64748b; font-weight: 700; }
+    .stat-val { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .meta-tags { font-size: 11px; color: #475569; line-height: 1.55; margin-top: 6px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 58px;
+      background: #ffffff;
+      border-top: 1.5px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 50;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      gap: 2px;
+    }
+    .nav-tab.active {
+      color: var(--primary);
+      background: #eff6ff;
+      border-top: 3px solid var(--primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      max-width: 340px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-title { font-size: 15px; font-weight: 800; margin: 0 0 10px 0; text-align: center; }
+    .pin-dots {
+      font-size: 24px;
+      letter-spacing: 8px;
+      text-align: center;
+      padding: 8px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      min-height: 44px;
+      font-weight: 800;
+    }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pin-key {
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .pin-key:active { background: #e2e8f0; }
+    .edit-form { display: flex; flex-direction: column; gap: 8px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- Top Controls -->
-  <div class="toolbar">
-    <span class="live-badge">☁️ Palletizing</span>
-    
-    <label>Date:</label>
-    <input type="date" id="dateInput" />
-
-    <label>Shift:</label>
-    <button class="btn shift-btn btn-active" onclick="setShift('6-2', this)">6-2</button>
-    <button class="btn shift-btn" onclick="setShift('2-10', this)">2-10</button>
-    <button class="btn shift-btn" onclick="setShift('10-6', this)">10-6</button>
-
-    <button class="btn" onclick="exportExcel()">📊 Excel</button>
-    <button class="btn" onclick="shareData()">📦 Share</button>
-    <button class="btn" onclick="copyText()">📋 Copy text</button>
-    <button class="btn" onclick="backupData()">💾 Backup</button>
-    <button class="btn" onclick="clearCurrentPage()">Clear</button>
+  <!-- Clean Heading Only -->
+  <div class="report-header">
+    <h1>Gross Weight Monitoring Report</h1>
   </div>
 
-  <!-- Summary & Page Tabs -->
-  <div class="tabs-bar">
-    <div class="summary-pill">
-      <span>📦 <span id="activePageLabel">Line 1</span> Total:</span>
-      <span class="summary-count" id="pageTotalQty">0</span>
-      <span>Cartons</span>
-      <button class="btn btn-green" style="padding: 3px 8px;" onclick="markOrderComplete()">Order Complete</button>
+  <!-- VIEW 1: GROSS SHEETS -->
+  <div id="sheetsView">
+    <!-- Top Controls -->
+    <div class="toolbar">
+      <button class="btn btn-amber" id="lockBtn" onclick="toggleLock()">🔒 Locked</button>
+
+      <label style="font-weight:700;">Date:</label>
+      <input type="date" id="dateInput" style="width:auto;" />
+
+      <label style="font-weight:700;">Shift:</label>
+      <button class="btn shift-btn btn-active" onclick="setShift('6-2')">6-2</button>
+      <button class="btn shift-btn" onclick="setShift('2-10')">2-10</button>
+      <button class="btn shift-btn" onclick="setShift('10-6')">10-6</button>
+
+      <button class="btn" onclick="exportExcel()">📊 Excel</button>
+      <button class="btn" onclick="shareData()">📦 Share</button>
+      <button class="btn" onclick="copyText()">📋 Copy</button>
+      <button class="btn" onclick="backupData()">💾 Backup</button>
+      <button class="btn" onclick="clearCurrentPage()">Clear</button>
     </div>
 
-    <div id="pageTabs" style="display:flex; gap:4px; flex-wrap:wrap;"></div>
-    <button class="btn" onclick="addPage()">+ Page</button>
-    <button class="btn" onclick="removePage()">✕ Remove page</button>
-  </div>
+    <!-- Sheet Tabs -->
+    <div class="tabs-bar">
+      <div class="summary-pill">
+        <span>📦 <span id="activePageLabel">Gross Sheet 1</span>:</span>
+        <span class="summary-count" id="sheetProgressText">0 / 0 Ctns (0.0%)</span>
+      </div>
 
-  <!-- Input Fields -->
-  <div class="entry-panel">
-    <div class="field-group">
-      <label>Order No</label>
-      <input type="text" id="orderNo" placeholder="Ex: JO-386" />
+      <div id="pageTabs" style="display:flex; gap:4px; flex-wrap:wrap;"></div>
+      <button class="btn btn-green" onclick="addPage()">+ New Gross Sheet</button>
+      <button class="btn" onclick="removePage()">✕ Remove Sheet</button>
     </div>
-    <div class="field-group">
-      <label>Batch Code</label>
-      <input type="text" id="batchCode" placeholder="Ex: B2612-01" />
-    </div>
-    <div class="field-group">
-      <label>Name (Tea / Operator)</label>
-      <input type="text" id="itemName" placeholder="Ex: BOPF / Kamal" />
-    </div>
-    <div class="field-group">
-      <label>Master Carton Quantity</label>
-      <div class="qty-row">
-        <input type="number" id="cartonQty" placeholder="0" min="1" />
-        <button class="btn" onclick="quickAdd(10)">+10</button>
-        <button class="btn" onclick="quickAdd(20)">+20</button>
+
+    <!-- STEP 1: Add Master Carton Batch to Gross Sheet -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>1️⃣ Master Carton Quantity (Gross Sheet Setup)</span>
+        <span style="font-size:11px; color:#64748b;" id="statusMsg"></span>
+      </div>
+      <div class="entry-panel">
+        <div class="field-group">
+          <label>Order No</label>
+          <input type="text" id="orderNo" placeholder="Ex: JO-386" />
+        </div>
+        <div class="field-group">
+          <label>Order Qty</label>
+          <input type="number" id="orderQty" placeholder="Ex: 500" min="1" />
+        </div>
+        <div class="field-group">
+          <label>Packing Type</label>
+          <input type="text" id="packingType" placeholder="Ex: Master Carton" />
+        </div>
+        <div class="field-group">
+          <label>S.T.D.</label>
+          <input type="text" id="stdVal" placeholder="Ex: 20 x 50g" />
+        </div>
+        <div class="field-group">
+          <label>Gross Weight</label>
+          <input type="text" id="grossWeight" placeholder="Ex: 10.50 kg" />
+        </div>
+        <div class="field-group">
+          <label>Batch Code</label>
+          <input type="text" id="batchCode" placeholder="Ex: B2612-01" />
+        </div>
+        <div class="field-group">
+          <label>Master Carton Quantity</label>
+          <input type="number" id="masterQty" placeholder="Ex: 100" min="1" />
+        </div>
+        <div class="field-group">
+          <button class="btn btn-primary" style="height:34px; justify-content:center;" onclick="addBatch()">
+            ➕ Add to Gross Sheet
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>Order No</th>
+              <th>Order Qty</th>
+              <th>Packing Type</th>
+              <th>S.T.D.</th>
+              <th>Gross Weight</th>
+              <th>Batch Code</th>
+              <th>Master Carton Qty</th>
+              <th>Grossed</th>
+              <th>%</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody"></tbody>
+        </table>
       </div>
     </div>
-    <div class="field-group">
-      <button class="btn btn-primary" style="height: 32px; justify-content: center;" onclick="addEntry()">
-        ➕ Add to Pallet Sheet
-      </button>
+
+    <!-- STEP 2: Team Leader Running Number Range Entry -->
+    <div class="section-card running-panel">
+      <div class="section-title">
+        <span>2️⃣ Team Leader Gross Entry (Running Number Range)</span>
+        <span id="selectedBatchProgress" style="font-size:12px; color:var(--primary);"></span>
+      </div>
+
+      <div class="entry-panel">
+        <div class="field-group">
+          <label>Select Order / Batch</label>
+          <select id="tlBatchSelect" onchange="onSelectBatchChange()"></select>
+        </div>
+        <div class="field-group">
+          <label>Team Leader Name</label>
+          <input type="text" id="tlName" placeholder="Ex: Kamal" />
+        </div>
+        <div class="field-group">
+          <label>Running No From (සිට)</label>
+          <input type="number" id="tlFrom" placeholder="Ex: 1" min="1" oninput="updateRunPreview()" />
+        </div>
+        <div class="field-group">
+          <label>Running No To (දක්වා)</label>
+          <input type="number" id="tlTo" placeholder="Ex: 10" min="1" oninput="updateRunPreview()" />
+        </div>
+        <div class="field-group">
+          <label>Grossed Cartons & %</label>
+          <div class="preview-badge" id="tlPreview">0 Ctns (0.0%)</div>
+        </div>
+        <div class="field-group">
+          <button class="btn btn-green" style="height:34px; justify-content:center;" onclick="addRunningLog()">
+            ➕ Add Running No
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-bg">
+        <div class="progress-fill" id="sheetProgressBar" style="width:0%"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>Order No (Batch)</th>
+              <th>Team Leader Name</th>
+              <th>Running No (From - To)</th>
+              <th>Grossed Qty</th>
+              <th>% of Master Carton</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="runningTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-stats">
+      <span id="grandTotalDisplay">All Gross Sheets: 0 / 0 Master Cartons Grossed (0.0%)</span>
     </div>
   </div>
 
-  <!-- Data Table -->
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Time</th>
-          <th>Order No</th>
-          <th>Batch Code</th>
-          <th>Name</th>
-          <th>Master Carton Qty</th>
-          <th>Running Total</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
+  <!-- VIEW 2: GROSS SUMMARY -->
+  <div id="summaryView" class="hidden">
+    <div class="summary-controls">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0;">📊 Gross Summary (All Gross Sheets)</h3>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:700;">Select Order No:</label>
+          <select id="summaryOrderFilter" style="width:auto; min-width:140px;" onchange="renderSummary()">
+            <option value="ALL">All Orders</option>
+          </select>
+          <button class="btn" onclick="shareSummary()">📦 Share Summary</button>
+        </div>
+      </div>
+      <div class="order-chips" id="orderChips"></div>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
   </div>
 
-  <div class="footer-stats">
-    <span id="grandTotalDisplay">Grand Total (All Pages): 0 Cartons</span>
-    <span id="statusMsg" style="color: var(--green);"></span>
+  <!-- Bottom Tab Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-tab active" id="tabSheetsBtn" onclick="switchMainTab('sheets')">
+      <span style="font-size:16px;">📋</span>
+      <span>Gross Sheets</span>
+    </button>
+    <button class="nav-tab" id="tabSummaryBtn" onclick="switchMainTab('summary')">
+      <span style="font-size:16px;">📊</span>
+      <span>Gross Summary</span>
+    </button>
+  </div>
+
+  <!-- PIN Lock Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <h3 class="modal-title">🔒 Enter PIN to Unlock / Edit</h3>
+      <div class="pin-dots" id="pinDots"></div>
+      <div id="pinError" style="color:var(--danger); font-size:12px; text-align:center; margin-bottom:6px; min-height:16px;"></div>
+      <div class="pin-pad">
+        <button class="pin-key" onclick="pinPress('1')">1</button>
+        <button class="pin-key" onclick="pinPress('2')">2</button>
+        <button class="pin-key" onclick="pinPress('3')">3</button>
+        <button class="pin-key" onclick="pinPress('4')">4</button>
+        <button class="pin-key" onclick="pinPress('5')">5</button>
+        <button class="pin-key" onclick="pinPress('6')">6</button>
+        <button class="pin-key" onclick="pinPress('7')">7</button>
+        <button class="pin-key" onclick="pinPress('8')">8</button>
+        <button class="pin-key" onclick="pinPress('9')">9</button>
+        <button class="pin-key" onclick="pinClear()" style="color:var(--danger);">CLR</button>
+        <button class="pin-key" onclick="pinPress('0')">0</button>
+        <button class="pin-key" onclick="closePinModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Batch Modal -->
+  <div class="modal-backdrop" id="editBatchModal">
+    <div class="modal-box" style="max-width:400px;">
+      <h3 class="modal-title">✏️ Edit Master Carton Entry</h3>
+      <div class="edit-form">
+        <div class="field-group"><label>Order No</label><input type="text" id="edOrderNo"></div>
+        <div class="field-group"><label>Order Qty</label><input type="number" id="edOrderQty"></div>
+        <div class="field-group"><label>Packing Type</label><input type="text" id="edPackingType"></div>
+        <div class="field-group"><label>S.T.D.</label><input type="text" id="edStd"></div>
+        <div class="field-group"><label>Gross Weight</label><input type="text" id="edGrossWeight"></div>
+        <div class="field-group"><label>Batch Code</label><input type="text" id="edBatchCode"></div>
+        <div class="field-group"><label>Master Carton Quantity</label><input type="number" id="edMasterQty"></div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditBatch()">Save</button>
+          <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditBatchModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Running Number Modal -->
+  <div class="modal-backdrop" id="editRunModal">
+    <div class="modal-box" style="max-width:360px;">
+      <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
+      <div class="edit-form">
+        <div class="field-group"><label>Team Leader Name</label><input type="text" id="edTlName"></div>
+        <div class="field-group"><label>Running No From (සිට)</label><input type="number" id="edTlFrom" min="1"></div>
+        <div class="field-group"><label>Running No To (දක්වා)</label><input type="number" id="edTlTo" min="1"></div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditRun()">Save</button>
+          <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditRunModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'tea_palletizing_app_v1';
+    const STORAGE_KEY = 'heritage_gross_monitoring_v3';
+    const EDIT_PIN = '2580';
+
+    let isUnlocked = false;
+    let pinBuffer = '';
+    let pendingAction = null;
+    let editBatchIndex = null;
+    let editRunIndex = null;
+    let selectedBatchId = null;
+    let currentMainTab = 'sheets';
 
     let state = {
       date: new Date().toISOString().split('T')[0],
       shift: '6-2',
       activePage: 0,
       pages: [
-        { name: 'Bay 1', entries: [] },
-        { name: 'Bay 2', entries: [] },
-        { name: 'Bay 3', entries: [] }
+        { name: 'Gross Sheet 1', batches: [], runs: [] },
+        { name: 'Gross Sheet 2', batches: [], runs: [] },
+        { name: 'Gross Sheet 3', batches: [], runs: [] }
       ]
     };
 
@@ -284,11 +650,17 @@
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          state = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          state.pages.forEach(p => {
+            if (!Array.isArray(p.batches)) p.batches = [];
+            if (!Array.isArray(p.runs)) p.runs = [];
+          });
         } catch (e) {}
       }
       document.getElementById('dateInput').value = state.date;
       updateShiftButtons();
+      updateLockButton();
       render();
     }
 
@@ -299,7 +671,72 @@
 
     document.getElementById('dateInput').addEventListener('change', saveState);
 
-    function setShift(shift, btn) {
+    /* PIN Lock System (2580) */
+    function requirePin(callback) {
+      if (isUnlocked) { callback(); return; }
+      pendingAction = callback;
+      pinBuffer = '';
+      document.getElementById('pinDots').textContent = '';
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinModal').classList.add('show');
+    }
+
+    function pinPress(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      document.getElementById('pinDots').textContent = '•'.repeat(pinBuffer.length);
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === EDIT_PIN) {
+          isUnlocked = true;
+          updateLockButton();
+          closePinModal();
+          showMsg('Unlocked!');
+          if (pendingAction) {
+            const act = pendingAction;
+            pendingAction = null;
+            act();
+          }
+        } else {
+          document.getElementById('pinError').textContent = 'Wrong PIN! Try again.';
+          pinBuffer = '';
+          setTimeout(() => { document.getElementById('pinDots').textContent = ''; }, 350);
+        }
+      }
+    }
+
+    function pinClear() {
+      pinBuffer = '';
+      document.getElementById('pinDots').textContent = '';
+      document.getElementById('pinError').textContent = '';
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.remove('show');
+      pendingAction = null;
+    }
+
+    function toggleLock() {
+      if (isUnlocked) {
+        isUnlocked = false;
+        updateLockButton();
+        showMsg('Locked!');
+      } else {
+        requirePin(() => {});
+      }
+    }
+
+    function updateLockButton() {
+      const btn = document.getElementById('lockBtn');
+      if (isUnlocked) {
+        btn.textContent = '🔓 Unlocked';
+        btn.className = 'btn btn-green';
+      } else {
+        btn.textContent = '🔒 Locked';
+        btn.className = 'btn btn-amber';
+      }
+    }
+
+    function setShift(shift) {
       state.shift = shift;
       updateShiftButtons();
       saveState();
@@ -311,59 +748,261 @@
       });
     }
 
-    function quickAdd(val) {
-      const input = document.getElementById('cartonQty');
-      input.value = (parseInt(input.value) || 0) + val;
-    }
-
-    function addEntry() {
+    /* Step 1: Add Master Carton Batch */
+    function addBatch() {
       const orderNo = document.getElementById('orderNo').value.trim();
+      const orderQty = parseInt(document.getElementById('orderQty').value) || 0;
+      const packingType = document.getElementById('packingType').value.trim();
+      const stdVal = document.getElementById('stdVal').value.trim();
+      const grossWeight = document.getElementById('grossWeight').value.trim();
       const batchCode = document.getElementById('batchCode').value.trim();
-      const itemName = document.getElementById('itemName').value.trim();
-      const qty = parseInt(document.getElementById('cartonQty').value);
+      const masterQty = parseInt(document.getElementById('masterQty').value);
 
-      if (!orderNo || !batchCode || !itemName || isNaN(qty) || qty <= 0) {
-        alert('කරුණාකර Order No, Batch Code, Name සහ Master Carton Quantity නිවැරදිව ඇතුළත් කරන්න.');
+      if (!orderNo || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode || isNaN(masterQty) || masterQty <= 0) {
+        alert('කරුණාකර Order No, Order Qty, Packing Type, S.T.D., Gross Weight, Batch Code සහ Master Carton Quantity නිවැරදිව ඇතුළත් කරන්න.');
         return;
       }
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const newId = 'b_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 
-      state.pages[state.activePage].entries.push({
+      state.pages[state.activePage].batches.push({
+        id: newId,
         time: timeStr,
         orderNo,
+        orderQty,
+        packingType,
+        stdVal,
+        grossWeight,
         batchCode,
-        itemName,
+        masterQty
+      });
+
+      selectedBatchId = newId;
+      document.getElementById('masterQty').value = '';
+      saveState();
+      render();
+      showMsg('Master Carton Qty Added!');
+    }
+
+    function selectBatch(batchId) {
+      selectedBatchId = batchId;
+      render();
+    }
+
+    function onSelectBatchChange() {
+      selectedBatchId = document.getElementById('tlBatchSelect').value;
+      updateRunPreview();
+      renderBatchHighlights();
+    }
+
+    function updateRunPreview() {
+      const fromVal = parseInt(document.getElementById('tlFrom').value);
+      const toVal = parseInt(document.getElementById('tlTo').value);
+      const page = state.pages[state.activePage];
+      const batch = page.batches.find(b => b.id === selectedBatchId);
+
+      let count = 0;
+      if (!isNaN(fromVal) && !isNaN(toVal) && toVal >= fromVal && fromVal >= 1) {
+        count = toVal - fromVal + 1;
+      }
+      const pct = (batch && batch.masterQty > 0) ? ((count / batch.masterQty) * 100).toFixed(1) : '0.0';
+      document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
+    }
+
+    /* Step 2: Add Team Leader Running Number Range */
+    function addRunningLog() {
+      const page = state.pages[state.activePage];
+      if (page.batches.length === 0) {
+        alert('පළමුව පියවර 1 හරහා Master Carton Quantity එක Gross Sheet එකට ඇතුළත් කරන්න.');
+        return;
+      }
+
+      const batchId = document.getElementById('tlBatchSelect').value;
+      const batch = page.batches.find(b => b.id === batchId);
+      if (!batch) {
+        alert('කරුණාකර Order / Batch එක තෝරන්න.');
+        return;
+      }
+
+      const tlName = document.getElementById('tlName').value.trim();
+      const fromNo = parseInt(document.getElementById('tlFrom').value);
+      const toNo = parseInt(document.getElementById('tlTo').value);
+
+      if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
+        alert('කරුණාකර Team Leader Name සහ නිවැරදි Running Number පරාසය (සිට - දක්වා) ඇතුළත් කරන්න.');
+        return;
+      }
+
+      const qty = toNo - fromNo + 1;
+
+      // Check overlapping running numbers on the same batch
+      const hasOverlap = page.runs.some(r =>
+        r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
+      );
+      if (hasOverlap) {
+        if (!confirm(`අවවාදයයි: ${fromNo} සිට ${toNo} දක්වා පරාසය දැනටමත් ඇතුළත් කළ Running Numbers සමඟ ගැටේ! එහෙත් ඇතුළත් කරන්නද?`)) {
+          return;
+        }
+      }
+
+      const currentGrossed = page.runs
+        .filter(r => r.batchId === batchId)
+        .reduce((s, r) => s + r.qty, 0);
+
+      if (currentGrossed + qty > batch.masterQty) {
+        if (!confirm(`මෙය ඇතුළත් කළහොත් මුළු Gross කළ ගණන (${currentGrossed + qty}) Master Carton Quantity (${batch.masterQty}) ඉක්මවයි. දිගටම කරන්නද?`)) {
+          return;
+        }
+      }
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      page.runs.push({
+        batchId,
+        time: timeStr,
+        tlName,
+        fromNo,
+        toNo,
         qty
       });
 
-      // Reset only quantity so continuous palletizing entry is fast
-      document.getElementById('cartonQty').value = '';
+      document.getElementById('tlFrom').value = toNo + 1;
+      document.getElementById('tlTo').value = '';
       saveState();
       render();
-      showMsg('Saved!');
+      showMsg(`Added ${qty} Ctns!`);
     }
 
-    function deleteEntry(index) {
-      if (confirm('Delete this entry?')) {
-        state.pages[state.activePage].entries.splice(index, 1);
-        saveState();
-        render();
+    /* Edit / Delete Master Batch (PIN 2580) */
+    function openEditBatch(index) {
+      requirePin(() => {
+        editBatchIndex = index;
+        const b = state.pages[state.activePage].batches[index];
+        document.getElementById('edOrderNo').value = b.orderNo;
+        document.getElementById('edOrderQty').value = b.orderQty;
+        document.getElementById('edPackingType').value = b.packingType;
+        document.getElementById('edStd').value = b.stdVal;
+        document.getElementById('edGrossWeight').value = b.grossWeight;
+        document.getElementById('edBatchCode').value = b.batchCode;
+        document.getElementById('edMasterQty').value = b.masterQty;
+        document.getElementById('editBatchModal').classList.add('show');
+      });
+    }
+
+    function saveEditBatch() {
+      const b = state.pages[state.activePage].batches[editBatchIndex];
+      const orderNo = document.getElementById('edOrderNo').value.trim();
+      const orderQty = parseInt(document.getElementById('edOrderQty').value) || 0;
+      const packingType = document.getElementById('edPackingType').value.trim();
+      const stdVal = document.getElementById('edStd').value.trim();
+      const grossWeight = document.getElementById('edGrossWeight').value.trim();
+      const batchCode = document.getElementById('edBatchCode').value.trim();
+      const masterQty = parseInt(document.getElementById('edMasterQty').value);
+
+      if (!orderNo || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode || isNaN(masterQty) || masterQty <= 0) {
+        alert('All fields must be filled validly.');
+        return;
       }
+
+      b.orderNo = orderNo;
+      b.orderQty = orderQty;
+      b.packingType = packingType;
+      b.stdVal = stdVal;
+      b.grossWeight = grossWeight;
+      b.batchCode = batchCode;
+      b.masterQty = masterQty;
+
+      closeEditBatchModal();
+      saveState();
+      render();
+      showMsg('Updated!');
     }
 
+    function closeEditBatchModal() {
+      document.getElementById('editBatchModal').classList.remove('show');
+      editBatchIndex = null;
+    }
+
+    function deleteBatch(index) {
+      requirePin(() => {
+        const page = state.pages[state.activePage];
+        const b = page.batches[index];
+        if (confirm(`Delete Order ${b.orderNo} (Batch ${b.batchCode}) and its running logs?`)) {
+          page.runs = page.runs.filter(r => r.batchId !== b.id);
+          page.batches.splice(index, 1);
+          if (selectedBatchId === b.id) selectedBatchId = null;
+          saveState();
+          render();
+        }
+      });
+    }
+
+    /* Edit / Delete Running Log (PIN 2580) */
+    function openEditRun(index) {
+      requirePin(() => {
+        editRunIndex = index;
+        const r = state.pages[state.activePage].runs[index];
+        document.getElementById('edTlName').value = r.tlName;
+        document.getElementById('edTlFrom').value = r.fromNo;
+        document.getElementById('edTlTo').value = r.toNo;
+        document.getElementById('editRunModal').classList.add('show');
+      });
+    }
+
+    function saveEditRun() {
+      const r = state.pages[state.activePage].runs[editRunIndex];
+      const tlName = document.getElementById('edTlName').value.trim();
+      const fromNo = parseInt(document.getElementById('edTlFrom').value);
+      const toNo = parseInt(document.getElementById('edTlTo').value);
+
+      if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
+        alert('Enter valid Team Leader Name and Running No range.');
+        return;
+      }
+
+      r.tlName = tlName;
+      r.fromNo = fromNo;
+      r.toNo = toNo;
+      r.qty = toNo - fromNo + 1;
+
+      closeEditRunModal();
+      saveState();
+      render();
+      showMsg('Running Entry Updated!');
+    }
+
+    function closeEditRunModal() {
+      document.getElementById('editRunModal').classList.remove('show');
+      editRunIndex = null;
+    }
+
+    function deleteRun(index) {
+      requirePin(() => {
+        if (confirm('Delete this running number entry?')) {
+          state.pages[state.activePage].runs.splice(index, 1);
+          saveState();
+          render();
+        }
+      });
+    }
+
+    /* Pages */
     function switchPage(idx) {
       state.activePage = idx;
+      selectedBatchId = null;
       saveState();
       render();
     }
 
     function addPage() {
-      const name = prompt('Enter Page / Bay Name:', 'Bay ' + (state.pages.length + 1));
+      const name = prompt('Enter New Gross Sheet Name:', 'Gross Sheet ' + (state.pages.length + 1));
       if (name && name.trim()) {
-        state.pages.push({ name: name.trim(), entries: [] });
+        state.pages.push({ name: name.trim(), batches: [], runs: [] });
         state.activePage = state.pages.length - 1;
+        selectedBatchId = null;
         saveState();
         render();
       }
@@ -371,33 +1010,51 @@
 
     function removePage() {
       if (state.pages.length <= 1) {
-        alert('At least 1 page must remain.');
+        alert('At least 1 Gross Sheet must remain.');
         return;
       }
-      if (confirm(`Remove "${state.pages[state.activePage].name}"?`)) {
-        state.pages.splice(state.activePage, 1);
-        state.activePage = 0;
-        saveState();
-        render();
-      }
+      requirePin(() => {
+        if (confirm(`Remove "${state.pages[state.activePage].name}"?`)) {
+          state.pages.splice(state.activePage, 1);
+          state.activePage = 0;
+          selectedBatchId = null;
+          saveState();
+          render();
+        }
+      });
     }
 
     function clearCurrentPage() {
-      if (confirm(`Clear all entries in ${state.pages[state.activePage].name}?`)) {
-        state.pages[state.activePage].entries = [];
-        saveState();
-        render();
-      }
+      requirePin(() => {
+        if (confirm(`Clear all data in ${state.pages[state.activePage].name}?`)) {
+          state.pages[state.activePage].batches = [];
+          state.pages[state.activePage].runs = [];
+          selectedBatchId = null;
+          saveState();
+          render();
+        }
+      });
     }
 
-    function markOrderComplete() {
+    function renderBatchHighlights() {
       const page = state.pages[state.activePage];
-      const total = page.entries.reduce((sum, e) => sum + e.qty, 0);
-      alert(`✅ ${page.name} Order Summary\nDate: ${state.date} | Shift: ${state.shift}\nTotal Master Cartons: ${total}`);
+      const batch = page.batches.find(b => b.id === selectedBatchId);
+      if (batch) {
+        const grossed = page.runs.filter(r => r.batchId === batch.id).reduce((s, r) => s + r.qty, 0);
+        const pct = batch.masterQty > 0 ? ((grossed / batch.masterQty) * 100).toFixed(1) : '0.0';
+        document.getElementById('selectedBatchProgress').textContent =
+          `Active: ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.masterQty} Ctns (${pct}%)`;
+      } else {
+        document.getElementById('selectedBatchProgress').textContent = 'No Master Carton Batch selected';
+      }
+
+      document.querySelectorAll('#batchTableBody tr').forEach(tr => {
+        tr.classList.toggle('selected-row', tr.dataset.id === selectedBatchId);
+      });
     }
 
     function render() {
-      // Render Page Tabs
+      // Page Tabs
       const tabsEl = document.getElementById('pageTabs');
       tabsEl.innerHTML = '';
       state.pages.forEach((p, i) => {
@@ -408,67 +1065,316 @@
         tabsEl.appendChild(btn);
       });
 
-      const currentPage = state.pages[state.activePage];
-      document.getElementById('activePageLabel').textContent = currentPage.name;
+      const page = state.pages[state.activePage];
+      document.getElementById('activePageLabel').textContent = page.name;
 
-      // Render Table
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '';
-      let runningTotal = 0;
+      // Ensure valid selectedBatchId
+      if (!selectedBatchId || !page.batches.some(b => b.id === selectedBatchId)) {
+        selectedBatchId = page.batches.length > 0 ? page.batches[page.batches.length - 1].id : null;
+      }
 
-      currentPage.entries.forEach((entry, idx) => {
-        runningTotal += entry.qty;
+      // Batch Dropdown
+      const selectEl = document.getElementById('tlBatchSelect');
+      selectEl.innerHTML = '';
+      if (page.batches.length === 0) {
+        selectEl.innerHTML = '<option value="">-- Add Master Carton Qty first --</option>';
+      } else {
+        page.batches.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = `${b.orderNo} | Batch: ${b.batchCode} (Qty: ${b.masterQty})`;
+          selectEl.appendChild(opt);
+        });
+        selectEl.value = selectedBatchId;
+      }
+
+      // Render Batch Table
+      const bBody = document.getElementById('batchTableBody');
+      bBody.innerHTML = '';
+      let sheetMasterTotal = 0;
+      let sheetGrossedTotal = 0;
+
+      page.batches.forEach((b, idx) => {
+        const grossed = page.runs.filter(r => r.batchId === b.id).reduce((s, r) => s + r.qty, 0);
+        const pct = b.masterQty > 0 ? ((grossed / b.masterQty) * 100).toFixed(1) : '0.0';
+        sheetMasterTotal += b.masterQty;
+        sheetGrossedTotal += grossed;
+
+        const tr = document.createElement('tr');
+        tr.dataset.id = b.id;
+        if (b.id === selectedBatchId) tr.classList.add('selected-row');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(b.time)}</td>
+          <td class="bold-blue">${escapeHtml(b.orderNo)}</td>
+          <td>${Number(b.orderQty).toLocaleString()}</td>
+          <td>${escapeHtml(b.packingType)}</td>
+          <td>${escapeHtml(b.stdVal)}</td>
+          <td>${escapeHtml(b.grossWeight)}</td>
+          <td>${escapeHtml(b.batchCode)}</td>
+          <td class="bold-blue">${b.masterQty.toLocaleString()}</td>
+          <td class="bold-green">${grossed.toLocaleString()}</td>
+          <td class="bold-green">${pct}%</td>
+          <td>
+            <button class="act-btn sel-btn" onclick="selectBatch('${b.id}')">Select</button>
+            <button class="act-btn edit-btn" onclick="openEditBatch(${idx})">Edit</button>
+            <button class="act-btn del-btn" onclick="deleteBatch(${idx})">Delete</button>
+          </td>
+        `;
+        bBody.appendChild(tr);
+      });
+
+      const sheetPct = sheetMasterTotal > 0 ? ((sheetGrossedTotal / sheetMasterTotal) * 100) : 0;
+      document.getElementById('sheetProgressText').textContent =
+        `${sheetGrossedTotal.toLocaleString()} / ${sheetMasterTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)`;
+
+      const barEl = document.getElementById('sheetProgressBar');
+      barEl.style.width = `${Math.min(100, sheetPct).toFixed(1)}%`;
+      barEl.classList.toggle('done', sheetPct >= 100);
+
+      renderBatchHighlights();
+      updateRunPreview();
+
+      // Render Running Numbers Table
+      const rBody = document.getElementById('runningTableBody');
+      rBody.innerHTML = '';
+      page.runs.forEach((r, idx) => {
+        const b = page.batches.find(x => x.id === r.batchId);
+        const batchLabel = b ? `${b.orderNo} (${b.batchCode})` : '-';
+        const pct = (b && b.masterQty > 0) ? ((r.qty / b.masterQty) * 100).toFixed(1) : '0.0';
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td>${entry.time}</td>
-          <td class="bold-blue">${escapeHtml(entry.orderNo)}</td>
-          <td>${escapeHtml(entry.batchCode)}</td>
-          <td class="text-left">${escapeHtml(entry.itemName)}</td>
-          <td class="bold-blue">${entry.qty.toLocaleString()}</td>
-          <td>${runningTotal.toLocaleString()}</td>
-          <td><button class="del-btn" onclick="deleteEntry(${idx})">Delete</button></td>
+          <td>${escapeHtml(r.time)}</td>
+          <td class="bold-blue">${escapeHtml(batchLabel)}</td>
+          <td class="text-left" style="font-weight:700;">${escapeHtml(r.tlName)}</td>
+          <td><b>${r.fromNo}</b> සිට <b>${r.toNo}</b> දක්වා</td>
+          <td class="bold-green">${r.qty.toLocaleString()}</td>
+          <td class="bold-green">${pct}%</td>
+          <td>
+            <button class="act-btn edit-btn" onclick="openEditRun(${idx})">Edit</button>
+            <button class="act-btn del-btn" onclick="deleteRun(${idx})">Delete</button>
+          </td>
         `;
-        tbody.appendChild(tr);
+        rBody.appendChild(tr);
       });
 
-      document.getElementById('pageTotalQty').textContent = runningTotal.toLocaleString();
-
-      // Grand Total
-      const grandTotal = state.pages.reduce(
-        (sum, p) => sum + p.entries.reduce((s, e) => s + e.qty, 0),
-        0
-      );
+      // All Sheets Grand Total
+      let allMaster = 0;
+      let allGrossed = 0;
+      state.pages.forEach(p => {
+        allMaster += p.batches.reduce((s, b) => s + b.masterQty, 0);
+        allGrossed += p.runs.reduce((s, r) => s + r.qty, 0);
+      });
+      const allPct = allMaster > 0 ? ((allGrossed / allMaster) * 100).toFixed(1) : '0.0';
       document.getElementById('grandTotalDisplay').textContent =
-        `Grand Total (All Pages): ${grandTotal.toLocaleString()} Master Cartons`;
+        `All Gross Sheets: ${allGrossed.toLocaleString()} / ${allMaster.toLocaleString()} Master Cartons Grossed (${allPct}%)`;
+
+      if (currentMainTab === 'summary') renderSummary();
+    }
+
+    /* Bottom Main Tabs */
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      document.getElementById('sheetsView').classList.toggle('hidden', tab !== 'sheets');
+      document.getElementById('summaryView').classList.toggle('hidden', tab !== 'summary');
+      document.getElementById('tabSheetsBtn').classList.toggle('active', tab === 'sheets');
+      document.getElementById('tabSummaryBtn').classList.toggle('active', tab === 'summary');
+      if (tab === 'summary') renderSummary();
+    }
+
+    /* Gross Summary Across ALL Gross Sheets */
+    function getOrderSummaries() {
+      const map = {};
+      state.pages.forEach(page => {
+        page.batches.forEach(b => {
+          const key = b.orderNo.trim().toUpperCase();
+          if (!map[key]) {
+            map[key] = {
+              key,
+              orderNo: b.orderNo.trim(),
+              orderQty: Number(b.orderQty) || 0,
+              masterQty: 0,
+              grossedQty: 0,
+              packingTypes: new Set(),
+              stds: new Set(),
+              grossWeights: new Set(),
+              teamLeaders: {},
+              sheets: {}
+            };
+          }
+          if (Number(b.orderQty) > 0) map[key].orderQty = Number(b.orderQty);
+          map[key].masterQty += Number(b.masterQty) || 0;
+          if (b.packingType) map[key].packingTypes.add(b.packingType);
+          if (b.stdVal) map[key].stds.add(b.stdVal);
+          if (b.grossWeight) map[key].grossWeights.add(b.grossWeight);
+
+          const batchRuns = page.runs.filter(r => r.batchId === b.id);
+          batchRuns.forEach(r => {
+            map[key].grossedQty += r.qty;
+            map[key].sheets[page.name] = (map[key].sheets[page.name] || 0) + r.qty;
+            if (!map[key].teamLeaders[r.tlName]) {
+              map[key].teamLeaders[r.tlName] = { qty: 0, ranges: [] };
+            }
+            map[key].teamLeaders[r.tlName].qty += r.qty;
+            map[key].teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}`);
+          });
+        });
+      });
+      return Object.values(map);
+    }
+
+    function renderSummary() {
+      const orders = getOrderSummaries();
+      const filterSelect = document.getElementById('summaryOrderFilter');
+      const prevVal = filterSelect.value || 'ALL';
+
+      filterSelect.innerHTML = '<option value="ALL">All Orders (' + orders.length + ')</option>';
+      orders.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.key;
+        opt.textContent = o.orderNo;
+        filterSelect.appendChild(opt);
+      });
+
+      if ([...filterSelect.options].some(op => op.value === prevVal)) {
+        filterSelect.value = prevVal;
+      }
+
+      const activeFilter = filterSelect.value;
+
+      const chipsEl = document.getElementById('orderChips');
+      chipsEl.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.className = 'btn ' + (activeFilter === 'ALL' ? 'btn-active' : '');
+      allBtn.textContent = 'All Orders';
+      allBtn.onclick = () => { filterSelect.value = 'ALL'; renderSummary(); };
+      chipsEl.appendChild(allBtn);
+
+      orders.forEach(o => {
+        const chip = document.createElement('button');
+        chip.className = 'btn ' + (activeFilter === o.key ? 'btn-active' : '');
+        chip.textContent = o.orderNo;
+        chip.onclick = () => { filterSelect.value = o.key; renderSummary(); };
+        chipsEl.appendChild(chip);
+      });
+
+      const grid = document.getElementById('summaryGrid');
+      grid.innerHTML = '';
+
+      const filtered = activeFilter === 'ALL' ? orders : orders.filter(o => o.key === activeFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="order-card" style="text-align:center; color:#64748b;">No entries found in any Gross Sheet yet.</div>';
+        return;
+      }
+
+      filtered.forEach(o => {
+        const masterPctRaw = o.masterQty > 0 ? ((o.grossedQty / o.masterQty) * 100) : 0;
+        const masterPctBar = Math.min(100, masterPctRaw);
+        const orderPctRaw = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100) : 0;
+        const remainingMaster = Math.max(0, o.masterQty - o.grossedQty);
+        const isDone = masterPctRaw >= 100;
+
+        const tlHtml = Object.entries(o.teamLeaders)
+          .map(([name, info]) => {
+            const tlPct = o.masterQty > 0 ? ((info.qty / o.masterQty) * 100).toFixed(1) : '0.0';
+            return `• <b>${escapeHtml(name)}</b>: ${info.qty} Ctns (${tlPct}%) [No: ${escapeHtml(info.ranges.join(', '))}]`;
+          })
+          .join('<br>') || 'No Team Leader entries yet';
+
+        const sheetHtml = Object.entries(o.sheets)
+          .map(([sName, q]) => `${escapeHtml(sName)}: <b>${q}</b>`)
+          .join(' | ') || 'None';
+
+        const card = document.createElement('div');
+        card.className = 'order-card';
+        card.innerHTML = `
+          <div class="order-card-head">
+            <span class="order-badge">📦 Order: ${escapeHtml(o.orderNo)}</span>
+            <span class="pct-badge ${isDone ? 'pct-done' : ''}">${masterPctRaw.toFixed(1)}%</span>
+          </div>
+          <div style="font-size:11px; font-weight:700; color:#475569;">Master Carton Qty Progress (${o.grossedQty} / ${o.masterQty})</div>
+          <div class="progress-bg">
+            <div class="progress-fill ${isDone ? 'done' : ''}" style="width: ${masterPctBar.toFixed(1)}%"></div>
+          </div>
+          <div class="stat-row">
+            <div>
+              <div class="stat-label">MASTER QTY</div>
+              <div class="stat-val">${o.masterQty.toLocaleString()}</div>
+            </div>
+            <div>
+              <div class="stat-label">GROSSED</div>
+              <div class="stat-val" style="color:var(--green);">${o.grossedQty.toLocaleString()}</div>
+            </div>
+            <div>
+              <div class="stat-label">REMAINING</div>
+              <div class="stat-val" style="color:${remainingMaster === 0 ? 'var(--green)' : '#d97706'};">${remainingMaster.toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="meta-tags">
+            <div><b>Order Qty:</b> ${o.orderQty.toLocaleString()} Ctns (<b>${orderPctRaw.toFixed(1)}%</b> completed)</div>
+            <div><b>Packing:</b> ${escapeHtml([...o.packingTypes].join(', '))} | <b>S.T.D.:</b> ${escapeHtml([...o.stds].join(', '))} | <b>GW:</b> ${escapeHtml([...o.grossWeights].join(', '))}</div>
+            <div><b>Sheets:</b> ${sheetHtml}</div>
+            <div style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1;">
+              <b>Team Leaders:</b><br>${tlHtml}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function shareSummary() {
+      const orders = getOrderSummaries();
+      const filterVal = document.getElementById('summaryOrderFilter').value;
+      const list = filterVal === 'ALL' ? orders : orders.filter(o => o.key === filterVal);
+      if (list.length === 0) { alert('No summary data to share.'); return; }
+
+      let text = `📊 *GROSS SUMMARY*\n📅 Date: ${state.date}\n------------------------\n`;
+      list.forEach(o => {
+        const pct = o.masterQty > 0 ? ((o.grossedQty / o.masterQty) * 100).toFixed(1) : '0.0';
+        text += `📦 *Order: ${o.orderNo}*\n• Master Carton Qty: ${o.masterQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n• Order Qty: ${o.orderQty}\n`;
+        Object.entries(o.teamLeaders).forEach(([name, info]) => {
+          text += `  - ${name}: ${info.qty} Ctns (${info.ranges.join(', ')})\n`;
+        });
+        text += `\n`;
+      });
+
+      if (navigator.share) {
+        navigator.share({ title: 'Gross Summary', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => alert('Summary copied!'));
+      }
     }
 
     function generateSummaryText() {
       const page = state.pages[state.activePage];
-      let text = `📦 *PALLETIZING REPORT (${page.name})*\n`;
+      let text = `📦 *GROSS WEIGHT MONITORING (${page.name})*\n`;
       text += `📅 Date: ${state.date} | 🕒 Shift: ${state.shift}\n`;
       text += `--------------------------------\n`;
-      let total = 0;
-      page.entries.forEach((e, i) => {
-        total += e.qty;
-        text += `${i + 1}. Order: ${e.orderNo} | Batch: ${e.batchCode} | ${e.itemName} -> *${e.qty} Ctns* (${e.time})\n`;
+      page.batches.forEach((b, i) => {
+        const runs = page.runs.filter(r => r.batchId === b.id);
+        const grossed = runs.reduce((s, r) => s + r.qty, 0);
+        const pct = b.masterQty > 0 ? ((grossed / b.masterQty) * 100).toFixed(1) : '0.0';
+        text += `${i + 1}. Order: ${b.orderNo} | Batch: ${b.batchCode} | Master Qty: ${b.masterQty} | Grossed: *${grossed} (${pct}%)*\n`;
+        runs.forEach(r => {
+          text += `   • ${r.tlName}: ${r.fromNo}-${r.toNo} (${r.qty} Ctns)\n`;
+        });
       });
-      text += `--------------------------------\n`;
-      text += `✅ *TOTAL MASTER CARTONS: ${total}*`;
       return text;
     }
 
     function copyText() {
       const text = generateSummaryText();
-      navigator.clipboard.writeText(text).then(() => {
-        showMsg('Copied to clipboard!');
-      }).catch(() => alert(text));
+      navigator.clipboard.writeText(text).then(() => showMsg('Copied!')).catch(() => alert(text));
     }
 
     function shareData() {
       const text = generateSummaryText();
       if (navigator.share) {
-        navigator.share({ title: 'Palletizing Report', text }).catch(() => {});
+        navigator.share({ title: 'Gross Weight Monitoring Report', text }).catch(() => {});
       } else {
         copyText();
       }
@@ -476,17 +1382,23 @@
 
     function exportExcel() {
       const page = state.pages[state.activePage];
-      let csv = 'No,Date,Shift,Bay/Page,Time,Order No,Batch Code,Name,Master Carton Qty,Running Total\n';
-      let running = 0;
-      page.entries.forEach((e, i) => {
-        running += e.qty;
-        csv += `${i + 1},"${state.date}","${state.shift}","${page.name}","${e.time}","${e.orderNo}","${e.batchCode}","${e.itemName}",${e.qty},${running}\n`;
+      let csv = 'Date,Shift,Sheet,Order No,Order Qty,Packing Type,S.T.D.,Gross Weight,Batch Code,Master Carton Qty,Team Leader Name,Running From,Running To,Grossed Qty,% of Master Qty\n';
+      page.batches.forEach(b => {
+        const runs = page.runs.filter(r => r.batchId === b.id);
+        if (runs.length === 0) {
+          csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}",${b.masterQty},"","","",0,0%\n`;
+        } else {
+          runs.forEach(r => {
+            const pct = b.masterQty > 0 ? ((r.qty / b.masterQty) * 100).toFixed(1) : '0.0';
+            csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}",${b.masterQty},"${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
+          });
+        }
       });
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Palletizing_${page.name}_${state.date}.csv`;
+      a.download = `Gross_Report_${page.name}_${state.date}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -496,7 +1408,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Palletizing_Backup_${state.date}.json`;
+      a.download = `Gross_Report_Backup_${state.date}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -508,7 +1420,7 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
+      return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
