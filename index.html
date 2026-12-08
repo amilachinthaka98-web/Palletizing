@@ -405,10 +405,10 @@
       <button class="btn" onclick="removePage()">✕ Remove Sheet</button>
     </div>
 
-    <!-- STEP 1: Add Master Carton Batch to Gross Sheet -->
+    <!-- STEP 1: Add Order Details to Gross Sheet -->
     <div class="section-card">
       <div class="section-title">
-        <span>1️⃣ Master Carton Quantity (Gross Sheet Setup)</span>
+        <span>1️⃣ Order Details (Gross Sheet Setup)</span>
         <span style="font-size:11px; color:#64748b;" id="statusMsg"></span>
       </div>
       <div class="entry-panel">
@@ -437,10 +437,6 @@
           <input type="text" id="batchCode" placeholder="Ex: B2612-01" />
         </div>
         <div class="field-group">
-          <label>Master Carton Quantity</label>
-          <input type="number" id="masterQty" placeholder="Ex: 100" min="1" />
-        </div>
-        <div class="field-group">
           <button class="btn btn-primary" style="height:34px; justify-content:center;" onclick="addBatch()">
             ➕ Add to Gross Sheet
           </button>
@@ -459,7 +455,6 @@
               <th>S.T.D.</th>
               <th>Gross Weight</th>
               <th>Batch Code</th>
-              <th>Master Carton Qty</th>
               <th>Grossed</th>
               <th>%</th>
               <th>Action</th>
@@ -487,11 +482,11 @@
           <input type="text" id="tlName" placeholder="Ex: Kamal" />
         </div>
         <div class="field-group">
-          <label>Running No From (සිට)</label>
+          <label>Running No From</label>
           <input type="number" id="tlFrom" placeholder="Ex: 1" min="1" oninput="updateRunPreview()" />
         </div>
         <div class="field-group">
-          <label>Running No To (දක්වා)</label>
+          <label>Running No To</label>
           <input type="number" id="tlTo" placeholder="Ex: 10" min="1" oninput="updateRunPreview()" />
         </div>
         <div class="field-group">
@@ -519,7 +514,7 @@
               <th>Team Leader Name</th>
               <th>Running No (From - To)</th>
               <th>Grossed Qty</th>
-              <th>% of Master Carton</th>
+              <th>% of Order Qty</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -529,7 +524,7 @@
     </div>
 
     <div class="footer-stats">
-      <span id="grandTotalDisplay">All Gross Sheets: 0 / 0 Master Cartons Grossed (0.0%)</span>
+      <span id="grandTotalDisplay">All Gross Sheets: 0 / 0 Order Qty Grossed (0.0%)</span>
     </div>
   </div>
 
@@ -587,18 +582,17 @@
     </div>
   </div>
 
-  <!-- Edit Batch Modal -->
+  <!-- Edit Order Modal -->
   <div class="modal-backdrop" id="editBatchModal">
     <div class="modal-box" style="max-width:400px;">
-      <h3 class="modal-title">✏️ Edit Master Carton Entry</h3>
+      <h3 class="modal-title">✏️ Edit Order Entry</h3>
       <div class="edit-form">
         <div class="field-group"><label>Order No</label><input type="text" id="edOrderNo"></div>
-        <div class="field-group"><label>Order Qty</label><input type="number" id="edOrderQty"></div>
+        <div class="field-group"><label>Order Qty</label><input type="number" id="edOrderQty" min="1"></div>
         <div class="field-group"><label>Packing Type</label><input type="text" id="edPackingType"></div>
         <div class="field-group"><label>S.T.D.</label><input type="text" id="edStd"></div>
         <div class="field-group"><label>Gross Weight</label><input type="text" id="edGrossWeight"></div>
         <div class="field-group"><label>Batch Code</label><input type="text" id="edBatchCode"></div>
-        <div class="field-group"><label>Master Carton Quantity</label><input type="number" id="edMasterQty"></div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditBatch()">Save</button>
           <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditBatchModal()">Cancel</button>
@@ -613,8 +607,8 @@
       <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
       <div class="edit-form">
         <div class="field-group"><label>Team Leader Name</label><input type="text" id="edTlName"></div>
-        <div class="field-group"><label>Running No From (සිට)</label><input type="number" id="edTlFrom" min="1"></div>
-        <div class="field-group"><label>Running No To (දක්වා)</label><input type="number" id="edTlTo" min="1"></div>
+        <div class="field-group"><label>Running No From</label><input type="number" id="edTlFrom" min="1"></div>
+        <div class="field-group"><label>Running No To</label><input type="number" id="edTlTo" min="1"></div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditRun()">Save</button>
           <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditRunModal()">Cancel</button>
@@ -624,7 +618,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'heritage_gross_monitoring_v3';
+    const STORAGE_KEY = 'heritage_gross_monitoring_v4';
     const EDIT_PIN = '2580';
 
     let isUnlocked = false;
@@ -748,18 +742,17 @@
       });
     }
 
-    /* Step 1: Add Master Carton Batch */
+    /* Step 1: Add Order Details to Gross Sheet */
     function addBatch() {
       const orderNo = document.getElementById('orderNo').value.trim();
-      const orderQty = parseInt(document.getElementById('orderQty').value) || 0;
+      const orderQty = parseInt(document.getElementById('orderQty').value);
       const packingType = document.getElementById('packingType').value.trim();
       const stdVal = document.getElementById('stdVal').value.trim();
       const grossWeight = document.getElementById('grossWeight').value.trim();
       const batchCode = document.getElementById('batchCode').value.trim();
-      const masterQty = parseInt(document.getElementById('masterQty').value);
 
-      if (!orderNo || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode || isNaN(masterQty) || masterQty <= 0) {
-        alert('කරුණාකර Order No, Order Qty, Packing Type, S.T.D., Gross Weight, Batch Code සහ Master Carton Quantity නිවැරදිව ඇතුළත් කරන්න.');
+      if (!orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode) {
+        alert('Please fill Order No, Order Qty, Packing Type, S.T.D., Gross Weight, and Batch Code.');
         return;
       }
 
@@ -775,15 +768,13 @@
         packingType,
         stdVal,
         grossWeight,
-        batchCode,
-        masterQty
+        batchCode
       });
 
       selectedBatchId = newId;
-      document.getElementById('masterQty').value = '';
       saveState();
       render();
-      showMsg('Master Carton Qty Added!');
+      showMsg('Order Added to Gross Sheet!');
     }
 
     function selectBatch(batchId) {
@@ -807,7 +798,7 @@
       if (!isNaN(fromVal) && !isNaN(toVal) && toVal >= fromVal && fromVal >= 1) {
         count = toVal - fromVal + 1;
       }
-      const pct = (batch && batch.masterQty > 0) ? ((count / batch.masterQty) * 100).toFixed(1) : '0.0';
+      const pct = (batch && batch.orderQty > 0) ? ((count / batch.orderQty) * 100).toFixed(1) : '0.0';
       document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
     }
 
@@ -815,14 +806,14 @@
     function addRunningLog() {
       const page = state.pages[state.activePage];
       if (page.batches.length === 0) {
-        alert('පළමුව පියවර 1 හරහා Master Carton Quantity එක Gross Sheet එකට ඇතුළත් කරන්න.');
+        alert('Please add Order Details in Step 1 first.');
         return;
       }
 
       const batchId = document.getElementById('tlBatchSelect').value;
       const batch = page.batches.find(b => b.id === batchId);
       if (!batch) {
-        alert('කරුණාකර Order / Batch එක තෝරන්න.');
+        alert('Please select an Order / Batch.');
         return;
       }
 
@@ -831,18 +822,17 @@
       const toNo = parseInt(document.getElementById('tlTo').value);
 
       if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
-        alert('කරුණාකර Team Leader Name සහ නිවැරදි Running Number පරාසය (සිට - දක්වා) ඇතුළත් කරන්න.');
+        alert('Please enter Team Leader Name and a valid Running Number range (From - To).');
         return;
       }
 
       const qty = toNo - fromNo + 1;
 
-      // Check overlapping running numbers on the same batch
       const hasOverlap = page.runs.some(r =>
         r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
       );
       if (hasOverlap) {
-        if (!confirm(`අවවාදයයි: ${fromNo} සිට ${toNo} දක්වා පරාසය දැනටමත් ඇතුළත් කළ Running Numbers සමඟ ගැටේ! එහෙත් ඇතුළත් කරන්නද?`)) {
+        if (!confirm(`Warning: Running numbers ${fromNo} - ${toNo} overlap with an existing entry! Add anyway?`)) {
           return;
         }
       }
@@ -851,8 +841,8 @@
         .filter(r => r.batchId === batchId)
         .reduce((s, r) => s + r.qty, 0);
 
-      if (currentGrossed + qty > batch.masterQty) {
-        if (!confirm(`මෙය ඇතුළත් කළහොත් මුළු Gross කළ ගණන (${currentGrossed + qty}) Master Carton Quantity (${batch.masterQty}) ඉක්මවයි. දිගටම කරන්නද?`)) {
+      if (currentGrossed + qty > batch.orderQty) {
+        if (!confirm(`Total grossed (${currentGrossed + qty}) exceeds Order Qty (${batch.orderQty}). Continue?`)) {
           return;
         }
       }
@@ -876,7 +866,7 @@
       showMsg(`Added ${qty} Ctns!`);
     }
 
-    /* Edit / Delete Master Batch (PIN 2580) */
+    /* Edit / Delete Order Entry (PIN 2580) */
     function openEditBatch(index) {
       requirePin(() => {
         editBatchIndex = index;
@@ -887,7 +877,6 @@
         document.getElementById('edStd').value = b.stdVal;
         document.getElementById('edGrossWeight').value = b.grossWeight;
         document.getElementById('edBatchCode').value = b.batchCode;
-        document.getElementById('edMasterQty').value = b.masterQty;
         document.getElementById('editBatchModal').classList.add('show');
       });
     }
@@ -895,14 +884,13 @@
     function saveEditBatch() {
       const b = state.pages[state.activePage].batches[editBatchIndex];
       const orderNo = document.getElementById('edOrderNo').value.trim();
-      const orderQty = parseInt(document.getElementById('edOrderQty').value) || 0;
+      const orderQty = parseInt(document.getElementById('edOrderQty').value);
       const packingType = document.getElementById('edPackingType').value.trim();
       const stdVal = document.getElementById('edStd').value.trim();
       const grossWeight = document.getElementById('edGrossWeight').value.trim();
       const batchCode = document.getElementById('edBatchCode').value.trim();
-      const masterQty = parseInt(document.getElementById('edMasterQty').value);
 
-      if (!orderNo || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode || isNaN(masterQty) || masterQty <= 0) {
+      if (!orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode) {
         alert('All fields must be filled validly.');
         return;
       }
@@ -913,7 +901,6 @@
       b.stdVal = stdVal;
       b.grossWeight = grossWeight;
       b.batchCode = batchCode;
-      b.masterQty = masterQty;
 
       closeEditBatchModal();
       saveState();
@@ -1041,11 +1028,11 @@
       const batch = page.batches.find(b => b.id === selectedBatchId);
       if (batch) {
         const grossed = page.runs.filter(r => r.batchId === batch.id).reduce((s, r) => s + r.qty, 0);
-        const pct = batch.masterQty > 0 ? ((grossed / batch.masterQty) * 100).toFixed(1) : '0.0';
+        const pct = batch.orderQty > 0 ? ((grossed / batch.orderQty) * 100).toFixed(1) : '0.0';
         document.getElementById('selectedBatchProgress').textContent =
-          `Active: ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.masterQty} Ctns (${pct}%)`;
+          `Active: ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.orderQty} Ctns (${pct}%)`;
       } else {
-        document.getElementById('selectedBatchProgress').textContent = 'No Master Carton Batch selected';
+        document.getElementById('selectedBatchProgress').textContent = 'No Order / Batch selected';
       }
 
       document.querySelectorAll('#batchTableBody tr').forEach(tr => {
@@ -1068,7 +1055,6 @@
       const page = state.pages[state.activePage];
       document.getElementById('activePageLabel').textContent = page.name;
 
-      // Ensure valid selectedBatchId
       if (!selectedBatchId || !page.batches.some(b => b.id === selectedBatchId)) {
         selectedBatchId = page.batches.length > 0 ? page.batches[page.batches.length - 1].id : null;
       }
@@ -1077,12 +1063,12 @@
       const selectEl = document.getElementById('tlBatchSelect');
       selectEl.innerHTML = '';
       if (page.batches.length === 0) {
-        selectEl.innerHTML = '<option value="">-- Add Master Carton Qty first --</option>';
+        selectEl.innerHTML = '<option value="">-- Add Order Details first --</option>';
       } else {
         page.batches.forEach(b => {
           const opt = document.createElement('option');
           opt.value = b.id;
-          opt.textContent = `${b.orderNo} | Batch: ${b.batchCode} (Qty: ${b.masterQty})`;
+          opt.textContent = `${b.orderNo} | Batch: ${b.batchCode} (Order Qty: ${b.orderQty})`;
           selectEl.appendChild(opt);
         });
         selectEl.value = selectedBatchId;
@@ -1091,13 +1077,13 @@
       // Render Batch Table
       const bBody = document.getElementById('batchTableBody');
       bBody.innerHTML = '';
-      let sheetMasterTotal = 0;
+      let sheetOrderTotal = 0;
       let sheetGrossedTotal = 0;
 
       page.batches.forEach((b, idx) => {
         const grossed = page.runs.filter(r => r.batchId === b.id).reduce((s, r) => s + r.qty, 0);
-        const pct = b.masterQty > 0 ? ((grossed / b.masterQty) * 100).toFixed(1) : '0.0';
-        sheetMasterTotal += b.masterQty;
+        const pct = b.orderQty > 0 ? ((grossed / b.orderQty) * 100).toFixed(1) : '0.0';
+        sheetOrderTotal += b.orderQty;
         sheetGrossedTotal += grossed;
 
         const tr = document.createElement('tr');
@@ -1107,12 +1093,11 @@
           <td>${idx + 1}</td>
           <td>${escapeHtml(b.time)}</td>
           <td class="bold-blue">${escapeHtml(b.orderNo)}</td>
-          <td>${Number(b.orderQty).toLocaleString()}</td>
+          <td class="bold-blue">${Number(b.orderQty).toLocaleString()}</td>
           <td>${escapeHtml(b.packingType)}</td>
           <td>${escapeHtml(b.stdVal)}</td>
           <td>${escapeHtml(b.grossWeight)}</td>
           <td>${escapeHtml(b.batchCode)}</td>
-          <td class="bold-blue">${b.masterQty.toLocaleString()}</td>
           <td class="bold-green">${grossed.toLocaleString()}</td>
           <td class="bold-green">${pct}%</td>
           <td>
@@ -1124,9 +1109,9 @@
         bBody.appendChild(tr);
       });
 
-      const sheetPct = sheetMasterTotal > 0 ? ((sheetGrossedTotal / sheetMasterTotal) * 100) : 0;
+      const sheetPct = sheetOrderTotal > 0 ? ((sheetGrossedTotal / sheetOrderTotal) * 100) : 0;
       document.getElementById('sheetProgressText').textContent =
-        `${sheetGrossedTotal.toLocaleString()} / ${sheetMasterTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)`;
+        `${sheetGrossedTotal.toLocaleString()} / ${sheetOrderTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)`;
 
       const barEl = document.getElementById('sheetProgressBar');
       barEl.style.width = `${Math.min(100, sheetPct).toFixed(1)}%`;
@@ -1141,7 +1126,7 @@
       page.runs.forEach((r, idx) => {
         const b = page.batches.find(x => x.id === r.batchId);
         const batchLabel = b ? `${b.orderNo} (${b.batchCode})` : '-';
-        const pct = (b && b.masterQty > 0) ? ((r.qty / b.masterQty) * 100).toFixed(1) : '0.0';
+        const pct = (b && b.orderQty > 0) ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1149,7 +1134,7 @@
           <td>${escapeHtml(r.time)}</td>
           <td class="bold-blue">${escapeHtml(batchLabel)}</td>
           <td class="text-left" style="font-weight:700;">${escapeHtml(r.tlName)}</td>
-          <td><b>${r.fromNo}</b> සිට <b>${r.toNo}</b> දක්වා</td>
+          <td><b>${r.fromNo}</b> - <b>${r.toNo}</b></td>
           <td class="bold-green">${r.qty.toLocaleString()}</td>
           <td class="bold-green">${pct}%</td>
           <td>
@@ -1161,15 +1146,12 @@
       });
 
       // All Sheets Grand Total
-      let allMaster = 0;
-      let allGrossed = 0;
-      state.pages.forEach(p => {
-        allMaster += p.batches.reduce((s, b) => s + b.masterQty, 0);
-        allGrossed += p.runs.reduce((s, r) => s + r.qty, 0);
-      });
-      const allPct = allMaster > 0 ? ((allGrossed / allMaster) * 100).toFixed(1) : '0.0';
+      const orderSummaries = getOrderSummaries();
+      const allOrderQty = orderSummaries.reduce((s, o) => s + o.orderQty, 0);
+      const allGrossed = orderSummaries.reduce((s, o) => s + o.grossedQty, 0);
+      const allPct = allOrderQty > 0 ? ((allGrossed / allOrderQty) * 100).toFixed(1) : '0.0';
       document.getElementById('grandTotalDisplay').textContent =
-        `All Gross Sheets: ${allGrossed.toLocaleString()} / ${allMaster.toLocaleString()} Master Cartons Grossed (${allPct}%)`;
+        `All Gross Sheets: ${allGrossed.toLocaleString()} / ${allOrderQty.toLocaleString()} Order Qty Grossed (${allPct}%)`;
 
       if (currentMainTab === 'summary') renderSummary();
     }
@@ -1195,7 +1177,6 @@
               key,
               orderNo: b.orderNo.trim(),
               orderQty: Number(b.orderQty) || 0,
-              masterQty: 0,
               grossedQty: 0,
               packingTypes: new Set(),
               stds: new Set(),
@@ -1205,7 +1186,6 @@
             };
           }
           if (Number(b.orderQty) > 0) map[key].orderQty = Number(b.orderQty);
-          map[key].masterQty += Number(b.masterQty) || 0;
           if (b.packingType) map[key].packingTypes.add(b.packingType);
           if (b.stdVal) map[key].stds.add(b.stdVal);
           if (b.grossWeight) map[key].grossWeights.add(b.grossWeight);
@@ -1271,15 +1251,14 @@
       }
 
       filtered.forEach(o => {
-        const masterPctRaw = o.masterQty > 0 ? ((o.grossedQty / o.masterQty) * 100) : 0;
-        const masterPctBar = Math.min(100, masterPctRaw);
-        const orderPctRaw = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100) : 0;
-        const remainingMaster = Math.max(0, o.masterQty - o.grossedQty);
-        const isDone = masterPctRaw >= 100;
+        const pctRaw = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100) : 0;
+        const pctBar = Math.min(100, pctRaw);
+        const remaining = Math.max(0, o.orderQty - o.grossedQty);
+        const isDone = pctRaw >= 100;
 
         const tlHtml = Object.entries(o.teamLeaders)
           .map(([name, info]) => {
-            const tlPct = o.masterQty > 0 ? ((info.qty / o.masterQty) * 100).toFixed(1) : '0.0';
+            const tlPct = o.orderQty > 0 ? ((info.qty / o.orderQty) * 100).toFixed(1) : '0.0';
             return `• <b>${escapeHtml(name)}</b>: ${info.qty} Ctns (${tlPct}%) [No: ${escapeHtml(info.ranges.join(', '))}]`;
           })
           .join('<br>') || 'No Team Leader entries yet';
@@ -1293,16 +1272,16 @@
         card.innerHTML = `
           <div class="order-card-head">
             <span class="order-badge">📦 Order: ${escapeHtml(o.orderNo)}</span>
-            <span class="pct-badge ${isDone ? 'pct-done' : ''}">${masterPctRaw.toFixed(1)}%</span>
+            <span class="pct-badge ${isDone ? 'pct-done' : ''}">${pctRaw.toFixed(1)}%</span>
           </div>
-          <div style="font-size:11px; font-weight:700; color:#475569;">Master Carton Qty Progress (${o.grossedQty} / ${o.masterQty})</div>
+          <div style="font-size:11px; font-weight:700; color:#475569;">Order Qty Progress (${o.grossedQty.toLocaleString()} / ${o.orderQty.toLocaleString()})</div>
           <div class="progress-bg">
-            <div class="progress-fill ${isDone ? 'done' : ''}" style="width: ${masterPctBar.toFixed(1)}%"></div>
+            <div class="progress-fill ${isDone ? 'done' : ''}" style="width: ${pctBar.toFixed(1)}%"></div>
           </div>
           <div class="stat-row">
             <div>
-              <div class="stat-label">MASTER QTY</div>
-              <div class="stat-val">${o.masterQty.toLocaleString()}</div>
+              <div class="stat-label">ORDER QTY</div>
+              <div class="stat-val">${o.orderQty.toLocaleString()}</div>
             </div>
             <div>
               <div class="stat-label">GROSSED</div>
@@ -1310,11 +1289,10 @@
             </div>
             <div>
               <div class="stat-label">REMAINING</div>
-              <div class="stat-val" style="color:${remainingMaster === 0 ? 'var(--green)' : '#d97706'};">${remainingMaster.toLocaleString()}</div>
+              <div class="stat-val" style="color:${remaining === 0 ? 'var(--green)' : '#d97706'};">${remaining.toLocaleString()}</div>
             </div>
           </div>
           <div class="meta-tags">
-            <div><b>Order Qty:</b> ${o.orderQty.toLocaleString()} Ctns (<b>${orderPctRaw.toFixed(1)}%</b> completed)</div>
             <div><b>Packing:</b> ${escapeHtml([...o.packingTypes].join(', '))} | <b>S.T.D.:</b> ${escapeHtml([...o.stds].join(', '))} | <b>GW:</b> ${escapeHtml([...o.grossWeights].join(', '))}</div>
             <div><b>Sheets:</b> ${sheetHtml}</div>
             <div style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1;">
@@ -1334,8 +1312,8 @@
 
       let text = `📊 *GROSS SUMMARY*\n📅 Date: ${state.date}\n------------------------\n`;
       list.forEach(o => {
-        const pct = o.masterQty > 0 ? ((o.grossedQty / o.masterQty) * 100).toFixed(1) : '0.0';
-        text += `📦 *Order: ${o.orderNo}*\n• Master Carton Qty: ${o.masterQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n• Order Qty: ${o.orderQty}\n`;
+        const pct = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100).toFixed(1) : '0.0';
+        text += `📦 *Order: ${o.orderNo}*\n• Order Qty: ${o.orderQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n• Remaining: ${Math.max(0, o.orderQty - o.grossedQty)}\n`;
         Object.entries(o.teamLeaders).forEach(([name, info]) => {
           text += `  - ${name}: ${info.qty} Ctns (${info.ranges.join(', ')})\n`;
         });
@@ -1357,8 +1335,8 @@
       page.batches.forEach((b, i) => {
         const runs = page.runs.filter(r => r.batchId === b.id);
         const grossed = runs.reduce((s, r) => s + r.qty, 0);
-        const pct = b.masterQty > 0 ? ((grossed / b.masterQty) * 100).toFixed(1) : '0.0';
-        text += `${i + 1}. Order: ${b.orderNo} | Batch: ${b.batchCode} | Master Qty: ${b.masterQty} | Grossed: *${grossed} (${pct}%)*\n`;
+        const pct = b.orderQty > 0 ? ((grossed / b.orderQty) * 100).toFixed(1) : '0.0';
+        text += `${i + 1}. Order: ${b.orderNo} | Batch: ${b.batchCode} | Order Qty: ${b.orderQty} | Grossed: *${grossed} (${pct}%)*\n`;
         runs.forEach(r => {
           text += `   • ${r.tlName}: ${r.fromNo}-${r.toNo} (${r.qty} Ctns)\n`;
         });
@@ -1382,15 +1360,15 @@
 
     function exportExcel() {
       const page = state.pages[state.activePage];
-      let csv = 'Date,Shift,Sheet,Order No,Order Qty,Packing Type,S.T.D.,Gross Weight,Batch Code,Master Carton Qty,Team Leader Name,Running From,Running To,Grossed Qty,% of Master Qty\n';
+      let csv = 'Date,Shift,Sheet,Order No,Order Qty,Packing Type,S.T.D.,Gross Weight,Batch Code,Team Leader Name,Running From,Running To,Grossed Qty,% of Order Qty\n';
       page.batches.forEach(b => {
         const runs = page.runs.filter(r => r.batchId === b.id);
         if (runs.length === 0) {
-          csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}",${b.masterQty},"","","",0,0%\n`;
+          csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}","","",0,0%\n`;
         } else {
           runs.forEach(r => {
-            const pct = b.masterQty > 0 ? ((r.qty / b.masterQty) * 100).toFixed(1) : '0.0';
-            csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}",${b.masterQty},"${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
+            const pct = b.orderQty > 0 ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
+            csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}","${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
           });
         }
       });
