@@ -187,7 +187,7 @@
       max-height: 38vh;
       margin-top: 6px;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
     th, td {
       border: 1px solid var(--border);
       padding: 6px 7px;
@@ -207,6 +207,14 @@
     .text-left { text-align: left; }
     .bold-blue { font-weight: 700; color: var(--primary); }
     .bold-green { font-weight: 700; color: var(--green); }
+    .shift-pill {
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
     .act-btn {
       border-radius: 4px;
       padding: 3px 7px;
@@ -493,8 +501,8 @@
 
       <div class="entry-panel">
         <div class="field-group">
-          <label>Select Order / Batch</label>
-          <select id="tlBatchSelect" onchange="onSelectBatchChange()"></select>
+          <label>Select Gross Sheet</label>
+          <select id="tlSheetSelect" onchange="onSelectSheetChange()"></select>
         </div>
         <div class="field-group">
           <label>Team Leader Name</label>
@@ -529,6 +537,7 @@
             <tr>
               <th>#</th>
               <th>Time</th>
+              <th>Shift</th>
               <th>Order No (Batch)</th>
               <th>Team Leader Name</th>
               <th>Running No (From - To)</th>
@@ -581,7 +590,7 @@
   <!-- PIN Lock Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
-      <h3 class="modal-title">🔒 Enter PIN to Unlock / Edit</h3>
+      <h3 class="modal-title">🔒 Enter PIN to Unlock / Continue</h3>
       <div class="pin-dots" id="pinDots"></div>
       <div id="pinError" style="color:var(--danger); font-size:12px; text-align:center; margin-bottom:6px; min-height:16px;"></div>
       <div class="pin-pad">
@@ -625,6 +634,14 @@
     <div class="modal-box" style="max-width:360px;">
       <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
       <div class="edit-form">
+        <div class="field-group">
+          <label>Shift</label>
+          <select id="edTlShift">
+            <option value="6-2">6-2</option>
+            <option value="2-10">2-10</option>
+            <option value="10-6">10-6</option>
+          </select>
+        </div>
         <div class="field-group"><label>Team Leader Name</label><input type="text" id="edTlName"></div>
         <div class="field-group"><label>Running No From</label><input type="number" id="edTlFrom" min="1"></div>
         <div class="field-group"><label>Running No To</label><input type="number" id="edTlTo" min="1"></div>
@@ -882,40 +899,42 @@
       });
     }
 
-    /* Step 1: Add Order Details to Gross Sheet */
+    /* Step 1: Add Order Details to Gross Sheet (PIN Protected) */
     function addBatch() {
-      const page = getActivePage();
-      if (!page) return;
+      requirePin(() => {
+        const page = getActivePage();
+        if (!page) return;
 
-      const orderNo = document.getElementById('orderNo').value.trim();
-      const orderQty = parseInt(document.getElementById('orderQty').value);
-      const packingType = document.getElementById('packingType').value.trim();
-      const stdVal = document.getElementById('stdVal').value.trim();
-      const grossWeight = document.getElementById('grossWeight').value.trim();
-      const batchCode = document.getElementById('batchCode').value.trim();
+        const orderNo = document.getElementById('orderNo').value.trim();
+        const orderQty = parseInt(document.getElementById('orderQty').value);
+        const packingType = document.getElementById('packingType').value.trim();
+        const stdVal = document.getElementById('stdVal').value.trim();
+        const grossWeight = document.getElementById('grossWeight').value.trim();
+        const batchCode = document.getElementById('batchCode').value.trim();
 
-      if (!orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode) {
-        alert('Please fill Order No, Order Qty, Packing Type, S.T.D., Gross Weight, and Batch Code.');
-        return;
-      }
+        if (!orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode) {
+          alert('Please fill Order No, Order Qty, Packing Type, S.T.D., Gross Weight, and Batch Code.');
+          return;
+        }
 
-      const now = Date.now();
-      const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const newId = 'b_' + now + '_' + Math.floor(Math.random() * 1000);
+        const now = Date.now();
+        const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const newId = 'b_' + now + '_' + Math.floor(Math.random() * 1000);
 
-      selectedBatchId = newId;
-      dbSet(`pages/${page.id}/batches/${newId}`, {
-        id: newId,
-        createdAt: now,
-        time: timeStr,
-        orderNo,
-        orderQty,
-        packingType,
-        stdVal,
-        grossWeight,
-        batchCode
+        selectedBatchId = newId;
+        dbSet(`pages/${page.id}/batches/${newId}`, {
+          id: newId,
+          createdAt: now,
+          time: timeStr,
+          orderNo,
+          orderQty,
+          packingType,
+          stdVal,
+          grossWeight,
+          batchCode
+        });
+        showMsg('Order Added Live!');
       });
-      showMsg('Order Added Live!');
     }
 
     function selectBatch(batchId) {
@@ -923,10 +942,11 @@
       render();
     }
 
-    function onSelectBatchChange() {
-      selectedBatchId = document.getElementById('tlBatchSelect').value;
-      updateRunPreview();
-      renderBatchHighlights();
+    function onSelectSheetChange() {
+      const sheetId = document.getElementById('tlSheetSelect').value;
+      if (sheetId) {
+        switchPage(sheetId);
+      }
     }
 
     function updateRunPreview() {
@@ -934,7 +954,7 @@
       const toVal = parseInt(document.getElementById('tlTo').value);
       const page = getActivePage();
       const batches = getBatchesList(page);
-      const batch = batches.find(b => b.id === selectedBatchId);
+      const batch = batches.find(b => b.id === selectedBatchId) || batches[batches.length - 1];
 
       let count = 0;
       if (!isNaN(fromVal) && !isNaN(toVal) && toVal >= fromVal && fromVal >= 1) {
@@ -944,68 +964,73 @@
       document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
     }
 
-    /* Step 2: Add Team Leader Running Number Range */
+    /* Step 2: Add Team Leader Running Number Range (PIN Protected + Includes Shift) */
     function addRunningLog() {
-      const page = getActivePage();
-      const batches = getBatchesList(page);
-      if (batches.length === 0) {
-        alert('Please add Order Details in Step 1 first.');
-        return;
-      }
-
-      const batchId = document.getElementById('tlBatchSelect').value;
-      const batch = batches.find(b => b.id === batchId);
-      if (!batch) {
-        alert('Please select an Order / Batch.');
-        return;
-      }
-
-      const tlName = document.getElementById('tlName').value.trim();
-      const fromNo = parseInt(document.getElementById('tlFrom').value);
-      const toNo = parseInt(document.getElementById('tlTo').value);
-
-      if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
-        alert('Please enter Team Leader Name and a valid Running Number range (From - To).');
-        return;
-      }
-
-      const qty = toNo - fromNo + 1;
-      const runs = getRunsList(page);
-
-      const hasOverlap = runs.some(r =>
-        r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
-      );
-      if (hasOverlap) {
-        if (!confirm(`Warning: Running numbers ${fromNo} - ${toNo} overlap with an existing entry! Add anyway?`)) {
+      requirePin(() => {
+        const sheetId = document.getElementById('tlSheetSelect').value || prefs.activePageId;
+        const page = dbData.pages && dbData.pages[sheetId];
+        if (!page) {
+          alert('Please select a Gross Sheet.');
           return;
         }
-      }
 
-      const currentGrossed = runs.filter(r => r.batchId === batchId).reduce((s, r) => s + r.qty, 0);
-      if (currentGrossed + qty > batch.orderQty) {
-        if (!confirm(`Total grossed (${currentGrossed + qty}) exceeds Order Qty (${batch.orderQty}). Continue?`)) {
+        const batches = getBatchesList(page);
+        if (batches.length === 0) {
+          alert(`"${page.name}" has no Order Details yet. Please add Order Details in Step 1 first.`);
           return;
         }
-      }
 
-      const now = Date.now();
-      const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const runId = 'r_' + now + '_' + Math.floor(Math.random() * 1000);
+        const batch = batches.find(b => b.id === selectedBatchId) || batches[batches.length - 1];
+        const batchId = batch.id;
 
-      document.getElementById('tlFrom').value = toNo + 1;
-      document.getElementById('tlTo').value = '';
+        const tlName = document.getElementById('tlName').value.trim();
+        const fromNo = parseInt(document.getElementById('tlFrom').value);
+        const toNo = parseInt(document.getElementById('tlTo').value);
 
-      dbSet(`pages/${page.id}/runs/${runId}`, {
-        id: runId,
-        createdAt: now,
-        batchId,
-        time: timeStr,
-        tlName,
-        fromNo,
-        toNo,
-        qty
+        if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
+          alert('Please enter Team Leader Name and a valid Running Number range (From - To).');
+          return;
+        }
+
+        const qty = toNo - fromNo + 1;
+        const runs = getRunsList(page);
+
+        const hasOverlap = runs.some(r =>
+          r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
+        );
+        if (hasOverlap) {
+          if (!confirm(`Warning: Running numbers ${fromNo} - ${toNo} overlap with an existing entry! Add anyway?`)) {
+            return;
+          }
+        }
+
+        const currentGrossed = runs.filter(r => r.batchId === batchId).reduce((s, r) => s + r.qty, 0);
+        if (currentGrossed + qty > batch.orderQty) {
+          if (!confirm(`Total grossed (${currentGrossed + qty}) exceeds Order Qty (${batch.orderQty}). Continue?`)) {
+            return;
+          }
+        }
+
+        const now = Date.now();
+        const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const runId = 'r_' + now + '_' + Math.floor(Math.random() * 1000);
+
+        document.getElementById('tlFrom').value = toNo + 1;
+        document.getElementById('tlTo').value = '';
+
+        dbSet(`pages/${page.id}/runs/${runId}`, {
+          id: runId,
+          createdAt: now,
+          batchId,
+          time: timeStr,
+          shift: prefs.shift,
+          tlName,
+          fromNo,
+          toNo,
+          qty
+        });
+        showMsg(`Added ${qty} Ctns (Shift ${prefs.shift}) Live!`);
       });
-      showMsg(`Added ${qty} Ctns Live!`);
     }
 
     /* Edit / Delete Order Entry (PIN 2580) */
@@ -1075,6 +1100,7 @@
         const r = page && page.runs && page.runs[rId];
         if (!r) return;
         editRunId = rId;
+        document.getElementById('edTlShift').value = r.shift || prefs.shift;
         document.getElementById('edTlName').value = r.tlName;
         document.getElementById('edTlFrom').value = r.fromNo;
         document.getElementById('edTlTo').value = r.toNo;
@@ -1087,6 +1113,7 @@
       const r = page && page.runs && page.runs[editRunId];
       if (!r) return;
 
+      const shift = document.getElementById('edTlShift').value;
       const tlName = document.getElementById('edTlName').value.trim();
       const fromNo = parseInt(document.getElementById('edTlFrom').value);
       const toNo = parseInt(document.getElementById('edTlTo').value);
@@ -1096,7 +1123,7 @@
         return;
       }
 
-      const updated = { ...r, tlName, fromNo, toNo, qty: toNo - fromNo + 1 };
+      const updated = { ...r, shift, tlName, fromNo, toNo, qty: toNo - fromNo + 1 };
       closeEditRunModal();
       dbSet(`pages/${page.id}/runs/${r.id}`, updated);
       showMsg('Running Entry Updated Live!');
@@ -1116,7 +1143,7 @@
       });
     }
 
-    /* Pages */
+    /* Pages (Add / Remove / Clear PIN Protected) */
     function switchPage(pageId) {
       prefs.activePageId = pageId;
       selectedBatchId = null;
@@ -1125,22 +1152,24 @@
     }
 
     function addPage() {
-      const pages = getPagesList();
-      const name = prompt('Enter New Gross Sheet Name:', 'Gross Sheet ' + (pages.length + 1));
-      if (name && name.trim()) {
-        const now = Date.now();
-        const pageId = 'page_' + now;
-        prefs.activePageId = pageId;
-        selectedBatchId = null;
-        savePrefs();
-        dbSet(`pages/${pageId}`, {
-          id: pageId,
-          name: name.trim(),
-          createdAt: now,
-          batches: {},
-          runs: {}
-        });
-      }
+      requirePin(() => {
+        const pages = getPagesList();
+        const name = prompt('Enter New Gross Sheet Name:', 'Gross Sheet ' + (pages.length + 1));
+        if (name && name.trim()) {
+          const now = Date.now();
+          const pageId = 'page_' + now;
+          prefs.activePageId = pageId;
+          selectedBatchId = null;
+          savePrefs();
+          dbSet(`pages/${pageId}`, {
+            id: pageId,
+            name: name.trim(),
+            createdAt: now,
+            batches: {},
+            runs: {}
+          });
+        }
+      });
     }
 
     function removePage() {
@@ -1181,9 +1210,9 @@
         const grossed = runs.filter(r => r.batchId === batch.id).reduce((s, r) => s + r.qty, 0);
         const pct = batch.orderQty > 0 ? ((grossed / batch.orderQty) * 100).toFixed(1) : '0.0';
         document.getElementById('selectedBatchProgress').textContent =
-          `Active: ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.orderQty} Ctns (${pct}%)`;
+          `${page.name} | ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.orderQty} Ctns (${pct}%)`;
       } else {
-        document.getElementById('selectedBatchProgress').textContent = 'No Order / Batch selected';
+        document.getElementById('selectedBatchProgress').textContent = `${page ? page.name : ''} — No Order added yet`;
       }
 
       document.querySelectorAll('#batchTableBody tr').forEach(tr => {
@@ -1209,25 +1238,26 @@
 
       document.getElementById('activePageLabel').textContent = page.name;
 
+      // Populate Select Gross Sheet dropdown
+      const sheetSelectEl = document.getElementById('tlSheetSelect');
+      sheetSelectEl.innerHTML = '';
+      pages.forEach(p => {
+        const pBatches = getBatchesList(p);
+        const latest = pBatches[pBatches.length - 1];
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = latest
+          ? `${p.name} (${latest.orderNo} - Qty: ${latest.orderQty})`
+          : `${p.name} (No Order yet)`;
+        sheetSelectEl.appendChild(opt);
+      });
+      sheetSelectEl.value = page.id;
+
       const batches = getBatchesList(page);
       const runs = getRunsList(page);
 
       if (!selectedBatchId || !batches.some(b => b.id === selectedBatchId)) {
         selectedBatchId = batches.length > 0 ? batches[batches.length - 1].id : null;
-      }
-
-      const selectEl = document.getElementById('tlBatchSelect');
-      selectEl.innerHTML = '';
-      if (batches.length === 0) {
-        selectEl.innerHTML = '<option value="">-- Add Order Details first --</option>';
-      } else {
-        batches.forEach(b => {
-          const opt = document.createElement('option');
-          opt.value = b.id;
-          opt.textContent = `${b.orderNo} | Batch: ${b.batchCode} (Order Qty: ${b.orderQty})`;
-          selectEl.appendChild(opt);
-        });
-        selectEl.value = selectedBatchId;
       }
 
       const bBody = document.getElementById('batchTableBody');
@@ -1281,11 +1311,13 @@
         const b = batches.find(x => x.id === r.batchId);
         const batchLabel = b ? `${b.orderNo} (${b.batchCode})` : '-';
         const pct = (b && b.orderQty > 0) ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
+        const shiftVal = r.shift || '-';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${idx + 1}</td>
           <td>${escapeHtml(r.time)}</td>
+          <td><span class="shift-pill">${escapeHtml(shiftVal)}</span></td>
           <td class="bold-blue">${escapeHtml(batchLabel)}</td>
           <td class="text-left" style="font-weight:700;">${escapeHtml(r.tlName)}</td>
           <td><b>${r.fromNo}</b> - <b>${r.toNo}</b></td>
@@ -1350,7 +1382,8 @@
               map[key].teamLeaders[r.tlName] = { qty: 0, ranges: [] };
             }
             map[key].teamLeaders[r.tlName].qty += r.qty;
-            map[key].teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}`);
+            const sh = r.shift ? ` (${r.shift})` : '';
+            map[key].teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}${sh}`);
           });
         });
       });
@@ -1484,7 +1517,7 @@
       const batches = getBatchesList(page);
       const runs = getRunsList(page);
       let text = `📦 *GROSS WEIGHT MONITORING (${page.name})*\n`;
-      text += `📅 Date: ${prefs.date} | 🕒 Shift: ${prefs.shift}\n`;
+      text += `📅 Date: ${prefs.date}\n`;
       text += `--------------------------------\n`;
       batches.forEach((b, i) => {
         const bRuns = runs.filter(r => r.batchId === b.id);
@@ -1492,7 +1525,7 @@
         const pct = b.orderQty > 0 ? ((grossed / b.orderQty) * 100).toFixed(1) : '0.0';
         text += `${i + 1}. Order: ${b.orderNo} | Batch: ${b.batchCode} | Order Qty: ${b.orderQty} | Grossed: *${grossed} (${pct}%)*\n`;
         bRuns.forEach(r => {
-          text += `   • ${r.tlName}: ${r.fromNo}-${r.toNo} (${r.qty} Ctns)\n`;
+          text += `   • [${r.shift || '-'}] ${r.tlName}: ${r.fromNo}-${r.toNo} (${r.qty} Ctns)\n`;
         });
       });
       return text;
@@ -1516,15 +1549,15 @@
       const page = getActivePage();
       const batches = getBatchesList(page);
       const runs = getRunsList(page);
-      let csv = 'Date,Shift,Sheet,Order No,Order Qty,Packing Type,S.T.D.,Gross Weight,Batch Code,Team Leader Name,Running From,Running To,Grossed Qty,% of Order Qty\n';
+      let csv = 'Date,Sheet,Order No,Order Qty,Packing Type,S.T.D.,Gross Weight,Batch Code,Shift,Team Leader Name,Running From,Running To,Grossed Qty,% of Order Qty\n';
       batches.forEach(b => {
         const bRuns = runs.filter(r => r.batchId === b.id);
         if (bRuns.length === 0) {
-          csv += `"${prefs.date}","${prefs.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}","","",0,0%\n`;
+          csv += `"${prefs.date}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}","","","",0,0%\n`;
         } else {
           bRuns.forEach(r => {
             const pct = b.orderQty > 0 ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
-            csv += `"${prefs.date}","${prefs.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}","${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
+            csv += `"${prefs.date}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}","${r.shift || ''}","${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
           });
         }
       });
