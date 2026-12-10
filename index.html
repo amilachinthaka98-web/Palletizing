@@ -33,8 +33,6 @@
       color: var(--text);
       font-size: 13px;
     }
-
-    /* Clean Report Heading */
     .report-header {
       background: #fff;
       border: 1.5px solid var(--dark-border);
@@ -43,14 +41,7 @@
       padding: 8px 12px;
       text-align: center;
     }
-    .report-header h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    /* Toolbar */
+    .report-header h1 { margin: 0; font-size: 17px; font-weight: 800; color: #0f172a; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -75,7 +66,6 @@
     .sync-live { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .sync-local { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .sync-off { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
     .btn {
       padding: 5px 10px;
       border: 1px solid var(--border);
@@ -95,7 +85,6 @@
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-amber { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
     .btn-active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
     input, select {
       padding: 6px 8px;
       border: 1px solid var(--border);
@@ -104,8 +93,6 @@
       background: #fff;
       width: 100%;
     }
-
-    /* Sheet Tabs Bar */
     .tabs-bar {
       display: flex;
       flex-wrap: wrap;
@@ -130,8 +117,6 @@
       flex-wrap: wrap;
     }
     .summary-count { color: var(--primary); font-size: 15px; }
-
-    /* Section Card */
     .section-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -152,8 +137,6 @@
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 5px;
     }
-
-    /* Data Entry Grid */
     .entry-panel {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -162,8 +145,6 @@
     }
     .field-group { display: flex; flex-direction: column; gap: 3px; }
     .field-group label { font-size: 11px; font-weight: 700; color: #475569; }
-
-    /* Running Number Highlight Box */
     .running-panel {
       background: #f8fafc;
       border: 1.5px solid #93c5fd;
@@ -181,8 +162,6 @@
       font-size: 12px;
       text-align: center;
     }
-
-    /* Tables */
     .table-wrap {
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -198,13 +177,7 @@
       font-size: 12px;
       white-space: nowrap;
     }
-    th {
-      background: #f1f5f9;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
+    th { background: #f1f5f9; font-weight: 700; position: sticky; top: 0; z-index: 2; }
     tr:nth-child(even) { background: #fafafa; }
     tr.selected-row { background: #dbeafe !important; }
     .text-left { text-align: left; }
@@ -229,7 +202,6 @@
     .sel-btn { background: #dcfce7; color: #166534; border-color: #86efac; margin-right: 3px; }
     .edit-btn { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; margin-right: 3px; }
     .del-btn { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-
     .footer-stats {
       display: flex;
       justify-content: space-between;
@@ -241,8 +213,6 @@
       flex-wrap: wrap;
       gap: 6px;
     }
-
-    /* Progress Bar */
     .progress-bg {
       width: 100%;
       height: 12px;
@@ -251,14 +221,8 @@
       overflow: hidden;
       margin: 6px 0;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.3s ease;
-    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
     .progress-fill.done { background: var(--green); }
-
-    /* Summary View */
     .summary-controls {
       background: var(--card);
       border: 1px solid var(--border);
@@ -313,8 +277,6 @@
     .stat-label { font-size: 10px; color: #64748b; font-weight: 700; }
     .stat-val { font-size: 14px; font-weight: 800; color: #0f172a; }
     .meta-tags { font-size: 11px; color: #475569; line-height: 1.55; margin-top: 6px; }
-
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -344,8 +306,6 @@
       background: #eff6ff;
       border-top: 3px solid var(--primary);
     }
-
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -396,14 +356,11 @@
 </head>
 <body>
 
-  <!-- Clean Heading Only -->
   <div class="report-header">
     <h1>Gross Weight Monitoring Report</h1>
   </div>
 
-  <!-- VIEW 1: GROSS SHEETS -->
   <div id="sheetsView">
-    <!-- Top Controls -->
     <div class="toolbar">
       <span class="sync-badge sync-local" id="syncBadge" onclick="forceReconnect()" title="Tap to Reconnect">🟡 Connecting...</span>
       <button class="btn btn-amber" id="lockBtn" onclick="toggleLock()">🔒 Locked</button>
@@ -423,7 +380,6 @@
       <button class="btn" onclick="clearCurrentPage()">Clear</button>
     </div>
 
-    <!-- Sheet Tabs -->
     <div class="tabs-bar">
       <div class="summary-pill">
         <span>📦 <span id="activePageLabel">Gross Sheet 1</span>:</span>
@@ -435,7 +391,6 @@
       <button class="btn" onclick="removePage()">✕ Remove Sheet</button>
     </div>
 
-    <!-- STEP 1: Add Order Details to Gross Sheet -->
     <div class="section-card">
       <div class="section-title">
         <span>1️⃣ Order Details (Gross Sheet Setup)</span>
@@ -495,7 +450,6 @@
       </div>
     </div>
 
-    <!-- STEP 2: Team Leader Running Number Range Entry -->
     <div class="section-card running-panel">
       <div class="section-title">
         <span>2️⃣ Team Leader Gross Entry (Running Number Range)</span>
@@ -559,7 +513,6 @@
     </div>
   </div>
 
-  <!-- VIEW 2: GROSS SUMMARY -->
   <div id="summaryView" class="hidden">
     <div class="summary-controls">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -578,7 +531,6 @@
     <div class="summary-grid" id="summaryGrid"></div>
   </div>
 
-  <!-- Bottom Tab Navigation -->
   <div class="bottom-nav">
     <button class="nav-tab active" id="tabSheetsBtn" onclick="switchMainTab('sheets')">
       <span style="font-size:16px;">📋</span>
@@ -590,7 +542,6 @@
     </button>
   </div>
 
-  <!-- PIN Lock Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
       <h3 class="modal-title">🔒 Enter PIN to Unlock / Continue</h3>
@@ -613,7 +564,6 @@
     </div>
   </div>
 
-  <!-- Edit Order Modal -->
   <div class="modal-backdrop" id="editBatchModal">
     <div class="modal-box" style="max-width:400px;">
       <h3 class="modal-title">✏️ Edit Order Entry</h3>
@@ -632,7 +582,6 @@
     </div>
   </div>
 
-  <!-- Edit Running Number Modal -->
   <div class="modal-backdrop" id="editRunModal">
     <div class="modal-box" style="max-width:360px;">
       <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
@@ -657,7 +606,6 @@
   </div>
 
   <script>
-    /* Embedded App Icon Generator */
     (function setupEmbeddedAppIcon() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
         <defs>
@@ -722,7 +670,6 @@
       img.src = svgUrl;
     })();
 
-    // Your Firebase Project Configuration (gross-sheet)
     const firebaseConfig = {
       apiKey: "AIzaSyDQyMg4a4i4DuLDY8EnpAxOI-4y31MKV_4",
       authDomain: "gross-sheet.firebaseapp.com",
@@ -742,6 +689,7 @@
     let isFirebaseEnabled = false;
     let wsConnected = false;
     let restConnected = false;
+    let lastRestError = '';
     let lastRestHash = '';
     let isUnlocked = false;
     let pinBuffer = '';
@@ -791,11 +739,10 @@
           isFirebaseEnabled = true;
           setupFirebaseListeners();
         } catch (err) {
-          console.error('Firebase Init Error:', err);
+          lastRestError = err.message;
         }
       }
 
-      // Immediate HTTPS sync + Auto-reconnect hooks for mobile wake-up
       syncViaRest();
       setInterval(() => {
         if (!wsConnected) syncViaRest();
@@ -826,29 +773,36 @@
           render();
         }
       }, (error) => {
-        console.error('Database Read Error:', error);
-        setSyncBadge('off', '🔴 Check DB Rules');
+        lastRestError = error.code || error.message;
+        updateSyncBadge();
       });
     }
 
-    /* HTTPS REST Fallback & Auto-Connect */
     async function syncViaRest() {
       if (!navigator.onLine) {
         restConnected = false;
+        lastRestError = 'No Internet';
         updateSyncBadge();
         return;
       }
       try {
-        const res = await fetch(`${DB_URL}/grossApp/pages.json`, { cache: 'no-store' });
+        const res = await fetch(`${DB_URL}/grossApp/pages.json?t=${Date.now()}`);
         if (res.status === 401 || res.status === 403) {
           restConnected = false;
-          setSyncBadge('off', '🔴 DB Rules Locked! (Tap)');
+          lastRestError = 'Rules Locked (HTTP ' + res.status + ')';
+          updateSyncBadge();
           return;
         }
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          restConnected = false;
+          lastRestError = 'HTTP ' + res.status;
+          updateSyncBadge();
+          return;
+        }
 
         const val = await res.json();
         restConnected = true;
+        lastRestError = '';
         updateSyncBadge();
 
         if (!val) {
@@ -868,6 +822,7 @@
         }
       } catch (e) {
         restConnected = false;
+        lastRestError = e.message || 'Network Error';
         updateSyncBadge();
       }
     }
@@ -877,9 +832,7 @@
       if (db) {
         try {
           db.goOffline();
-          setTimeout(() => {
-            try { db.goOnline(); } catch (e) {}
-          }, 150);
+          setTimeout(() => { try { db.goOnline(); } catch (e) {} }, 150);
         } catch (e) {}
       }
       syncViaRest();
@@ -893,7 +846,7 @@
       } else if (!navigator.onLine) {
         setSyncBadge('off', '🔴 No Internet (Tap)');
       } else {
-        setSyncBadge('off', '🔴 Offline (Tap to Retry)');
+        setSyncBadge('off', `🔴 ${lastRestError || 'Offline'} (Tap)`);
       }
     }
 
@@ -962,6 +915,10 @@
         });
         if (res.ok) {
           restConnected = true;
+          lastRestError = '';
+          updateSyncBadge();
+        } else {
+          lastRestError = 'HTTP ' + res.status;
           updateSyncBadge();
         }
       } catch (e) {}
@@ -972,6 +929,7 @@
         const res = await fetch(`${DB_URL}/grossApp/${path}.json`, { method: 'DELETE' });
         if (res.ok) {
           restConnected = true;
+          lastRestError = '';
           updateSyncBadge();
         }
       } catch (e) {}
@@ -998,7 +956,6 @@
       return found;
     }
 
-    /* PIN Lock System (2580) */
     function requirePin(callback) {
       if (isUnlocked) { callback(); return; }
       pendingAction = callback;
@@ -1075,7 +1032,6 @@
       });
     }
 
-    /* Step 1: Add Order Details to Gross Sheet (PIN Protected) */
     function addBatch() {
       requirePin(() => {
         const page = getActivePage();
@@ -1138,15 +1094,11 @@
       document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
     }
 
-    /* Step 2: Add Team Leader Running Number Range (PIN Protected + Includes Shift) */
     function addRunningLog() {
       requirePin(() => {
         const sheetId = document.getElementById('tlSheetSelect').value || prefs.activePageId;
         const page = dbData.pages && dbData.pages[sheetId];
-        if (!page) {
-          alert('Please select a Gross Sheet.');
-          return;
-        }
+        if (!page) { alert('Please select a Gross Sheet.'); return; }
 
         const batches = getBatchesList(page);
         if (batches.length === 0) {
@@ -1173,16 +1125,12 @@
           r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
         );
         if (hasOverlap) {
-          if (!confirm(`Warning: Running numbers ${fromNo} - ${toNo} overlap with an existing entry! Add anyway?`)) {
-            return;
-          }
+          if (!confirm(`Warning: Running numbers ${fromNo} - ${toNo} overlap with an existing entry! Add anyway?`)) return;
         }
 
         const currentGrossed = runs.filter(r => r.batchId === batchId).reduce((s, r) => s + r.qty, 0);
         if (currentGrossed + qty > batch.orderQty) {
-          if (!confirm(`Total grossed (${currentGrossed + qty}) exceeds Order Qty (${batch.orderQty}). Continue?`)) {
-            return;
-          }
+          if (!confirm(`Total grossed (${currentGrossed + qty}) exceeds Order Qty (${batch.orderQty}). Continue?`)) return;
         }
 
         const now = Date.now();
@@ -1207,7 +1155,6 @@
       });
     }
 
-    /* Edit / Delete Order Entry (PIN 2580) */
     function openEditBatch(bId) {
       requirePin(() => {
         const page = getActivePage();
@@ -1267,7 +1214,6 @@
       });
     }
 
-    /* Edit / Delete Running Log (PIN 2580) */
     function openEditRun(rId) {
       requirePin(() => {
         const page = getActivePage();
@@ -1317,7 +1263,6 @@
       });
     }
 
-    /* Pages (Add / Remove / Clear PIN Protected) */
     function switchPage(pageId) {
       prefs.activePageId = pageId;
       selectedBatchId = null;
@@ -1348,10 +1293,7 @@
 
     function removePage() {
       const pages = getPagesList();
-      if (pages.length <= 1) {
-        alert('At least 1 Gross Sheet must remain.');
-        return;
-      }
+      if (pages.length <= 1) { alert('At least 1 Gross Sheet must remain.'); return; }
       const page = getActivePage();
       requirePin(() => {
         if (confirm(`Remove "${page.name}"?`)) {
