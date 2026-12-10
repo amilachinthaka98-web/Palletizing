@@ -70,6 +70,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      cursor: pointer;
     }
     .sync-live { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .sync-local { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -404,7 +405,7 @@
   <div id="sheetsView">
     <!-- Top Controls -->
     <div class="toolbar">
-      <span class="sync-badge sync-local" id="syncBadge">🟡 Connecting...</span>
+      <span class="sync-badge sync-local" id="syncBadge" onclick="forceReconnect()" title="Tap to Reconnect">🟡 Connecting...</span>
       <button class="btn btn-amber" id="lockBtn" onclick="toggleLock()">🔒 Locked</button>
 
       <label style="font-weight:700;">Date:</label>
@@ -656,7 +657,7 @@
   </div>
 
   <script>
-    /* Embedded App Icon Generator (Converts built-in SVG to 512x512 PNG for Home Screen) */
+    /* Embedded App Icon Generator */
     (function setupEmbeddedAppIcon() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
         <defs>
@@ -731,6 +732,7 @@
       messagingSenderId: "425766936082",
       appId: "1:425766936082:web:faaaf6098b6d3a670582cb"
     };
+    const DB_URL = firebaseConfig.databaseURL.replace(/\/$/, '');
 
     const LOCAL_PREFS_KEY = 'heritage_gross_prefs_v5';
     const LOCAL_DATA_KEY = 'heritage_gross_data_v5';
@@ -738,6 +740,9 @@
 
     let db = null;
     let isFirebaseEnabled = false;
+    let wsConnected = false;
+    let restConnected = false;
+    let lastRestHash = '';
     let isUnlocked = false;
     let pinBuffer = '';
     let pendingAction = null;
@@ -777,6 +782,8 @@
         } catch (e) {}
       }
 
+      render();
+
       if (typeof firebase !== 'undefined') {
         try {
           firebase.initializeApp(firebaseConfig);
@@ -785,22 +792,27 @@
           setupFirebaseListeners();
         } catch (err) {
           console.error('Firebase Init Error:', err);
-          setSyncBadge('off', '🔴 Firebase Error');
         }
-      } else {
-        setSyncBadge('off', '🔴 Offline');
       }
 
-      render();
+      // Immediate HTTPS sync + Auto-reconnect hooks for mobile wake-up
+      syncViaRest();
+      setInterval(() => {
+        if (!wsConnected) syncViaRest();
+      }, 4500);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') forceReconnect();
+      });
+      window.addEventListener('pageshow', () => forceReconnect());
+      window.addEventListener('focus', () => { if (!wsConnected) forceReconnect(); });
+      window.addEventListener('online', () => forceReconnect());
     }
 
     function setupFirebaseListeners() {
       db.ref('.info/connected').on('value', (snap) => {
-        if (snap.val() === true) {
-          setSyncBadge('live', '🟢 ☁️ Live Sync');
-        } else {
-          setSyncBadge('off', '🔴 Offline / Reconnecting...');
-        }
+        wsConnected = (snap.val() === true);
+        updateSyncBadge();
       });
 
       db.ref('grossApp/pages').on('value', (snapshot) => {
@@ -809,6 +821,7 @@
           db.ref('grossApp/pages').set(dbData.pages);
         } else {
           dbData.pages = val;
+          lastRestHash = JSON.stringify(val);
           localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
           render();
         }
@@ -816,6 +829,72 @@
         console.error('Database Read Error:', error);
         setSyncBadge('off', '🔴 Check DB Rules');
       });
+    }
+
+    /* HTTPS REST Fallback & Auto-Connect */
+    async function syncViaRest() {
+      if (!navigator.onLine) {
+        restConnected = false;
+        updateSyncBadge();
+        return;
+      }
+      try {
+        const res = await fetch(`${DB_URL}/grossApp/pages.json`, { cache: 'no-store' });
+        if (res.status === 401 || res.status === 403) {
+          restConnected = false;
+          setSyncBadge('off', '🔴 DB Rules Locked! (Tap)');
+          return;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const val = await res.json();
+        restConnected = true;
+        updateSyncBadge();
+
+        if (!val) {
+          await fetch(`${DB_URL}/grossApp/pages.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dbData.pages)
+          });
+        } else {
+          const newHash = JSON.stringify(val);
+          if (newHash !== lastRestHash) {
+            lastRestHash = newHash;
+            dbData.pages = val;
+            localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
+            render();
+          }
+        }
+      } catch (e) {
+        restConnected = false;
+        updateSyncBadge();
+      }
+    }
+
+    function forceReconnect() {
+      setSyncBadge('local', '🟡 Connecting...');
+      if (db) {
+        try {
+          db.goOffline();
+          setTimeout(() => {
+            try { db.goOnline(); } catch (e) {}
+          }, 150);
+        } catch (e) {}
+      }
+      syncViaRest();
+    }
+
+    function updateSyncBadge() {
+      if (wsConnected) {
+        setSyncBadge('live', '🟢 ☁️ Live Sync');
+      } else if (restConnected) {
+        setSyncBadge('live', '🟢 ☁️ Auto Sync');
+      } else if (!navigator.onLine) {
+        setSyncBadge('off', '🔴 No Internet (Tap)');
+      } else {
+        setSyncBadge('off', '🔴 Offline (Tap to Retry)');
+      }
     }
 
     function setSyncBadge(type, text) {
@@ -839,33 +918,63 @@
     }
 
     function dbSet(path, value) {
-      if (isFirebaseEnabled && db) {
-        db.ref('grossApp/' + path).set(value).catch(err => alert('Sync Error: ' + err.message));
+      const parts = path.split('/');
+      let target = dbData;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!target[parts[i]]) target[parts[i]] = {};
+        target = target[parts[i]];
+      }
+      target[parts[parts.length - 1]] = value;
+      commitLocalOnly();
+
+      if (isFirebaseEnabled && db && wsConnected) {
+        db.ref('grossApp/' + path).set(value).catch(() => restPut(path, value));
       } else {
-        const parts = path.split('/');
-        let target = dbData;
-        for (let i = 0; i < parts.length - 1; i++) {
-          if (!target[parts[i]]) target[parts[i]] = {};
-          target = target[parts[i]];
-        }
-        target[parts[parts.length - 1]] = value;
-        commitLocalOnly();
+        restPut(path, value);
       }
     }
 
     function dbRemove(path) {
-      if (isFirebaseEnabled && db) {
-        db.ref('grossApp/' + path).remove().catch(err => alert('Sync Error: ' + err.message));
-      } else {
-        const parts = path.split('/');
-        let target = dbData;
-        for (let i = 0; i < parts.length - 1; i++) {
-          if (!target[parts[i]]) return;
-          target = target[parts[i]];
-        }
-        delete target[parts[parts.length - 1]];
-        commitLocalOnly();
+      const parts = path.split('/');
+      let target = dbData;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!target[parts[i]]) break;
+        target = target[parts[i]];
       }
+      if (target && parts[parts.length - 1] in target) {
+        delete target[parts[parts.length - 1]];
+      }
+      commitLocalOnly();
+
+      if (isFirebaseEnabled && db && wsConnected) {
+        db.ref('grossApp/' + path).remove().catch(() => restDelete(path));
+      } else {
+        restDelete(path);
+      }
+    }
+
+    async function restPut(path, value) {
+      try {
+        const res = await fetch(`${DB_URL}/grossApp/${path}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(value)
+        });
+        if (res.ok) {
+          restConnected = true;
+          updateSyncBadge();
+        }
+      } catch (e) {}
+    }
+
+    async function restDelete(path) {
+      try {
+        const res = await fetch(`${DB_URL}/grossApp/${path}.json`, { method: 'DELETE' });
+        if (res.ok) {
+          restConnected = true;
+          updateSyncBadge();
+        }
+      } catch (e) {}
     }
 
     function getPagesList() {
@@ -1000,7 +1109,7 @@
           grossWeight,
           batchCode
         });
-        showMsg('Order Added Live!');
+        showMsg('Order Added!');
       });
     }
 
@@ -1011,9 +1120,7 @@
 
     function onSelectSheetChange() {
       const sheetId = document.getElementById('tlSheetSelect').value;
-      if (sheetId) {
-        switchPage(sheetId);
-      }
+      if (sheetId) switchPage(sheetId);
     }
 
     function updateRunPreview() {
@@ -1096,7 +1203,7 @@
           toNo,
           qty
         });
-        showMsg(`Added ${qty} Ctns (Shift ${prefs.shift}) Live!`);
+        showMsg(`Added ${qty} Ctns (Shift ${prefs.shift})!`);
       });
     }
 
@@ -1137,7 +1244,7 @@
       const updated = { ...b, orderNo, orderQty, packingType, stdVal, grossWeight, batchCode };
       closeEditBatchModal();
       dbSet(`pages/${page.id}/batches/${b.id}`, updated);
-      showMsg('Updated Live!');
+      showMsg('Updated!');
     }
 
     function closeEditBatchModal() {
@@ -1193,7 +1300,7 @@
       const updated = { ...r, shift, tlName, fromNo, toNo, qty: toNo - fromNo + 1 };
       closeEditRunModal();
       dbSet(`pages/${page.id}/runs/${r.id}`, updated);
-      showMsg('Running Entry Updated Live!');
+      showMsg('Running Entry Updated!');
     }
 
     function closeEditRunModal() {
