@@ -9,9 +9,7 @@
   <link id="appleIcon" rel="apple-touch-icon" href="" />
   <link id="appManifest" rel="manifest" href="" />
 
-  <!-- Firebase SDK (Realtime Database) -->
-  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+  <!-- Firebase SDK is loaded dynamically (with fallback version) inside the script below -->
 
   <style>
     :root {
@@ -171,7 +169,10 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 4px;
     }
-    .shift-btn-group .btn { justify-content: center; padding: 6px 4px; }
+    .shift-btn-group .btn {
+      justify-content: center;
+      padding: 6px 4px;
+    }
     .running-panel {
       background: #f8fafc;
       border: 1.5px solid #93c5fd;
@@ -282,8 +283,18 @@
       border-bottom: 1.5px solid #e2e8f0;
       padding-bottom: 8px;
     }
-    .sum-item-title { font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.2; }
-    .sum-order-title { font-size: 16px; font-weight: 800; color: var(--primary); margin-top: 3px; }
+    .sum-item-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .sum-order-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 3px;
+    }
     .pct-badge {
       font-size: 15px;
       font-weight: 800;
@@ -391,8 +402,9 @@
   </div>
 
   <div id="sheetsView">
+    <!-- Top Toolbar (Shift removed from here and moved to Running Entry) -->
     <div class="toolbar">
-      <span class="sync-badge sync-local" id="syncBadge" onclick="manualReconnect()" title="Tap to Reconnect">🟡 Connecting...</span>
+      <span class="sync-badge sync-local" id="syncBadge" onclick="forceReconnect()" title="Tap to Reconnect">🟡 Connecting...</span>
       <button class="btn btn-amber" id="lockBtn" onclick="toggleLock()">🔒 Locked</button>
 
       <label style="font-weight:700;">Date:</label>
@@ -405,6 +417,7 @@
       <button class="btn" onclick="clearCurrentPage()">Clear</button>
     </div>
 
+    <!-- Gross Sheet Dropdown & Search Bar -->
     <div class="tabs-bar">
       <div class="sheet-top-row">
         <div class="summary-pill">
@@ -429,6 +442,7 @@
       <div class="search-results-row hidden" id="searchResultsRow"></div>
     </div>
 
+    <!-- STEP 1: Order Details (Item Name FIRST, before Order No; S.T.D. removed) -->
     <div class="section-card">
       <div class="section-title">
         <span>1️⃣ Order Details (Gross Sheet Setup)</span>
@@ -488,6 +502,7 @@
       </div>
     </div>
 
+    <!-- STEP 2: Team Leader Gross Entry (Includes Shift Selector here) -->
     <div class="section-card running-panel">
       <div class="section-title">
         <span>2️⃣ Team Leader Gross Entry (Running Number Range)</span>
@@ -559,6 +574,7 @@
     </div>
   </div>
 
+  <!-- VIEW 2: GROSS SUMMARY -->
   <div id="summaryView" class="hidden">
     <div class="summary-controls">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -588,6 +604,7 @@
     </button>
   </div>
 
+  <!-- PIN Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
       <h3 class="modal-title">🔒 Enter PIN to Unlock / Continue</h3>
@@ -610,6 +627,7 @@
     </div>
   </div>
 
+  <!-- Edit Order Modal -->
   <div class="modal-backdrop" id="editBatchModal">
     <div class="modal-box" style="max-width:400px;">
       <h3 class="modal-title">✏️ Edit Order Entry</h3>
@@ -628,6 +646,7 @@
     </div>
   </div>
 
+  <!-- Edit Running Number Modal -->
   <div class="modal-backdrop" id="editRunModal">
     <div class="modal-box" style="max-width:360px;">
       <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
@@ -731,13 +750,22 @@
     const LOCAL_DATA_KEY = 'heritage_gross_data_v5';
     const EDIT_PIN = '2580';
 
+    const LOCAL_QUEUE_KEY = 'heritage_gross_queue_v5';
+    const SDK_VERSIONS = ['13.4.0', '10.14.1'];
+
     let db = null;
     let isFirebaseEnabled = false;
     let wsConnected = false;
     let restConnected = false;
+    let permissionDenied = false;
+    let listenerActive = false;
+    let infoListenerAttached = false;
+    let flushing = false;
+    let firstRemoteApplied = false;
     let lastRestError = '';
     let lastRestHash = '';
-    let graceUntil = Date.now() + 8000;
+    let pendingOps = [];
+    try { pendingOps = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || '[]') || []; } catch (e) { pendingOps = []; }
     let isUnlocked = false;
     let pinBuffer = '';
     let pendingAction = null;
@@ -779,80 +807,115 @@
       }
 
       render();
-      setSyncBadge('local', '🟡 Connecting...');
 
-      if (typeof firebase !== 'undefined') {
+      startSync();
+      setInterval(() => {
+        if (!wsConnected || permissionDenied || !listenerActive) syncViaRest();
+        if (pendingOps.length > 0) flushPending();
+      }, 4500);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') forceReconnect();
+      });
+      window.addEventListener('pageshow', () => forceReconnect());
+      window.addEventListener('focus', () => { if (!wsConnected || permissionDenied) forceReconnect(); });
+      window.addEventListener('online', () => forceReconnect());
+      window.addEventListener('offline', () => { restConnected = false; updateSyncBadge(); });
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        const timer = setTimeout(() => { el.remove(); reject(new Error('timeout')); }, 10000);
+        el.src = src;
+        el.onload = () => { clearTimeout(timer); resolve(); };
+        el.onerror = () => { clearTimeout(timer); el.remove(); reject(new Error('load failed')); };
+        document.head.appendChild(el);
+      });
+    }
+
+    async function loadFirebaseSDK() {
+      for (const v of SDK_VERSIONS) {
         try {
-          firebase.initializeApp(firebaseConfig);
-          db = firebase.database();
-          isFirebaseEnabled = true;
-          setupFirebaseListeners();
-        } catch (err) {
-          lastRestError = err.message;
+          await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+          await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-database-compat.js`);
+          if (typeof firebase !== 'undefined' && typeof firebase.database === 'function') return true;
+        } catch (e) { /* try next version */ }
+      }
+      return false;
+    }
+
+    async function startSync() {
+      syncViaRest();
+      flushPending();
+      const ok = await loadFirebaseSDK();
+      if (!ok) { updateSyncBadge(); return; }   // REST sync keeps working without the SDK
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        isFirebaseEnabled = true;
+        setupFirebaseListeners();
+      } catch (err) {
+        lastRestError = err.message || 'SDK Error';
+        updateSyncBadge();
+      }
+    }
+
+    function applyRemote(val) {
+      // Never overwrite local edits that have not been uploaded yet
+      if (pendingOps.length > 0 || flushing) return;
+      const h = JSON.stringify(val);
+      if (h === lastRestHash) return;
+      if (!firstRemoteApplied) {
+        firstRemoteApplied = true;
+        const localStr = JSON.stringify(dbData.pages);
+        if (localStr !== h) {
+          try { localStorage.setItem(LOCAL_DATA_KEY + '_before_cloud', JSON.stringify(dbData)); } catch (e) {}
         }
       }
+      lastRestHash = h;
+      dbData.pages = val;
+      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
+      render();
+    }
 
-      // Let WebSocket connect cleanly first; use REST fallback if needed after 3.5s
-      setTimeout(() => {
-        if (!wsConnected) syncViaRest();
-      }, 3500);
-
-      setInterval(() => {
-        if (!wsConnected) syncViaRest();
-      }, 5000);
-
-      // Gentle auto-wake on app return or network restore (WITHOUT killing active socket)
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && !wsConnected) {
-          wakeConnection();
+    function attachDataListener() {
+      if (!db) return;
+      try { db.ref('grossApp/pages').off('value'); } catch (e) {}
+      listenerActive = true;
+      db.ref('grossApp/pages').on('value', (snapshot) => {
+        permissionDenied = false;
+        lastRestError = '';
+        const val = snapshot.val();
+        if (!val) {
+          queueOp('set', 'pages', dbData.pages);
+          flushPending();
+        } else {
+          applyRemote(val);
         }
+        updateSyncBadge();
+      }, (error) => {
+        listenerActive = false;
+        const code = (error && (error.code || error.message)) || 'Error';
+        if (String(code).toUpperCase().includes('PERMISSION')) {
+          permissionDenied = true;
+          lastRestError = 'Rules Locked';
+        } else {
+          lastRestError = code;
+        }
+        updateSyncBadge();
       });
-      window.addEventListener('online', () => wakeConnection());
     }
 
     function setupFirebaseListeners() {
-      db.ref('.info/connected').on('value', (snap) => {
-        wsConnected = (snap.val() === true);
-        updateSyncBadge();
-      });
-
-      db.ref('grossApp/pages').on('value', (snapshot) => {
-        const val = snapshot.val();
-        if (!val) {
-          db.ref('grossApp/pages').set(dbData.pages);
-        } else {
-          dbData.pages = val;
-          lastRestHash = JSON.stringify(val);
-          localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
-          render();
-        }
-      }, (error) => {
-        lastRestError = error.code || error.message;
-        updateSyncBadge();
-      });
-    }
-
-    function wakeConnection() {
-      graceUntil = Date.now() + 6000;
-      updateSyncBadge();
-      if (db) {
-        try { db.goOnline(); } catch (e) {}
+      if (!infoListenerAttached) {
+        infoListenerAttached = true;
+        db.ref('.info/connected').on('value', (snap) => {
+          wsConnected = (snap.val() === true);
+          updateSyncBadge();
+        });
       }
-      setTimeout(() => {
-        if (!wsConnected) syncViaRest();
-      }, 2000);
-    }
-
-    function manualReconnect() {
-      graceUntil = Date.now() + 6000;
-      setSyncBadge('local', '🟡 Connecting...');
-      if (db) {
-        try {
-          db.goOffline();
-          setTimeout(() => { try { db.goOnline(); } catch (e) {} }, 200);
-        } catch (e) {}
-      }
-      syncViaRest();
+      attachDataListener();
     }
 
     async function syncViaRest() {
@@ -863,10 +926,11 @@
         return;
       }
       try {
-        const res = await fetch(`${DB_URL}/grossApp/pages.json?t=${Date.now()}`);
+        const res = await fetch(`${DB_URL}/grossApp/pages.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.status === 401 || res.status === 403) {
           restConnected = false;
-          lastRestError = 'Rules Locked (HTTP ' + res.status + ')';
+          permissionDenied = true;
+          lastRestError = 'Rules Locked';
           updateSyncBadge();
           return;
         }
@@ -879,23 +943,16 @@
 
         const val = await res.json();
         restConnected = true;
+        permissionDenied = false;
         lastRestError = '';
         updateSyncBadge();
+        if (db && !listenerActive) attachDataListener();
 
         if (!val) {
-          await fetch(`${DB_URL}/grossApp/pages.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(dbData.pages)
-          });
+          queueOp('set', 'pages', dbData.pages);
+          flushPending();
         } else {
-          const newHash = JSON.stringify(val);
-          if (newHash !== lastRestHash) {
-            lastRestHash = newHash;
-            dbData.pages = val;
-            localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
-            render();
-          }
+          applyRemote(val);
         }
       } catch (e) {
         restConnected = false;
@@ -904,17 +961,31 @@
       }
     }
 
+    function forceReconnect() {
+      setSyncBadge('local', '🟡 Connecting...');
+      if (db) {
+        try {
+          db.goOffline();
+          setTimeout(() => { try { db.goOnline(); } catch (e) {} }, 150);
+        } catch (e) {}
+        if (!listenerActive || permissionDenied) attachDataListener();
+      }
+      syncViaRest();
+      flushPending();
+    }
+
     function updateSyncBadge() {
-      if (wsConnected) {
-        setSyncBadge('live', '🟢 ☁️ Live Sync');
+      const pend = pendingOps.length > 0 ? ` ⏳${pendingOps.length}` : '';
+      if (permissionDenied) {
+        setSyncBadge('off', '🔴 Firebase Rules Locked (Tap)');
+      } else if (wsConnected && listenerActive) {
+        setSyncBadge('live', '🟢 ☁️ Live Sync' + pend);
       } else if (restConnected) {
-        setSyncBadge('live', '🟢 ☁️ Auto Sync');
+        setSyncBadge('live', '🟢 ☁️ Auto Sync' + pend);
       } else if (!navigator.onLine) {
-        setSyncBadge('off', '🔴 No Internet (Tap)');
-      } else if (Date.now() < graceUntil) {
-        setSyncBadge('local', '🟡 Connecting...');
+        setSyncBadge('off', '🔴 No Internet (Tap)' + pend);
       } else {
-        setSyncBadge('off', `🔴 ${lastRestError || 'Offline'} (Tap)`);
+        setSyncBadge('off', `🔴 ${lastRestError || 'Offline'} (Tap)` + pend);
       }
     }
 
@@ -938,6 +1009,45 @@
       render();
     }
 
+    function queueOp(op, path, value) {
+      // A newer write to the same path replaces an older queued one
+      pendingOps = pendingOps.filter(o => o.path !== path);
+      pendingOps.push(op === 'remove' ? { op, path } : { op, path, value });
+      try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(pendingOps)); } catch (e) {}
+      updateSyncBadge();
+    }
+
+    async function flushPending() {
+      if (flushing || pendingOps.length === 0) return;
+      if (!navigator.onLine) return;
+      flushing = true;
+      try {
+        while (pendingOps.length > 0) {
+          const o = pendingOps[0];
+          const url = `${DB_URL}/grossApp/${o.path}.json`;
+          const res = await fetch(url, o.op === 'remove'
+            ? { method: 'DELETE' }
+            : { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o.value) });
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) { permissionDenied = true; lastRestError = 'Rules Locked'; }
+            else { lastRestError = 'HTTP ' + res.status; }
+            break;
+          }
+          pendingOps.shift();
+          try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(pendingOps)); } catch (e) {}
+          restConnected = true;
+          permissionDenied = false;
+          lastRestError = '';
+        }
+      } catch (e) {
+        lastRestError = e.message || 'Network Error';
+      } finally {
+        flushing = false;
+        updateSyncBadge();
+        if (pendingOps.length === 0) { lastRestHash = ''; syncViaRest(); }
+      }
+    }
+
     function dbSet(path, value) {
       const parts = path.split('/');
       let target = dbData;
@@ -947,12 +1057,8 @@
       }
       target[parts[parts.length - 1]] = value;
       commitLocalOnly();
-
-      if (isFirebaseEnabled && db && wsConnected) {
-        db.ref('grossApp/' + path).set(value).catch(() => restPut(path, value));
-      } else {
-        restPut(path, value);
-      }
+      queueOp('set', path, value);
+      flushPending();
     }
 
     function dbRemove(path) {
@@ -966,41 +1072,8 @@
         delete target[parts[parts.length - 1]];
       }
       commitLocalOnly();
-
-      if (isFirebaseEnabled && db && wsConnected) {
-        db.ref('grossApp/' + path).remove().catch(() => restDelete(path));
-      } else {
-        restDelete(path);
-      }
-    }
-
-    async function restPut(path, value) {
-      try {
-        const res = await fetch(`${DB_URL}/grossApp/${path}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(value)
-        });
-        if (res.ok) {
-          restConnected = true;
-          lastRestError = '';
-          updateSyncBadge();
-        } else {
-          lastRestError = 'HTTP ' + res.status;
-          updateSyncBadge();
-        }
-      } catch (e) {}
-    }
-
-    async function restDelete(path) {
-      try {
-        const res = await fetch(`${DB_URL}/grossApp/${path}.json`, { method: 'DELETE' });
-        if (res.ok) {
-          restConnected = true;
-          lastRestError = '';
-          updateSyncBadge();
-        }
-      } catch (e) {}
+      queueOp('remove', path);
+      flushPending();
     }
 
     function getPagesList() {
@@ -1024,6 +1097,7 @@
       return found;
     }
 
+    /* Search helper: matches Item Name, Sheet Name, Order No, or Batch Code */
     function pageMatchesSearch(page, q) {
       if (!q) return false;
       const needle = q.toLowerCase();
@@ -1136,6 +1210,7 @@
       });
     }
 
+    /* Step 1: Add Order Details (Item Name first, auto-renames Gross Sheet to Item Name) */
     function addBatch() {
       requirePin(() => {
         const page = getActivePage();
@@ -1158,6 +1233,7 @@
         const newId = 'b_' + now + '_' + Math.floor(Math.random() * 1000);
 
         selectedBatchId = newId;
+        // Set Gross Sheet name to Item Name automatically
         dbSet(`pages/${page.id}/name`, itemName);
         dbSet(`pages/${page.id}/batches/${newId}`, {
           id: newId,
@@ -1177,6 +1253,7 @@
     function selectBatch(batchId) {
       selectedBatchId = batchId;
       render();
+      autoFillFrom(true);
     }
 
     function updateRunPreview() {
@@ -1194,6 +1271,7 @@
       document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
     }
 
+    /* Step 2: Add Team Leader Running Number Range */
     function addRunningLog() {
       requirePin(() => {
         const sheetId = document.getElementById('tlSheetSelect').value || prefs.activePageId;
@@ -1238,6 +1316,7 @@
         const runId = 'r_' + now + '_' + Math.floor(Math.random() * 1000);
 
         document.getElementById('tlFrom').value = toNo + 1;
+        lastAutoFrom = String(toNo + 1);
         document.getElementById('tlTo').value = '';
 
         dbSet(`pages/${page.id}/runs/${runId}`, {
@@ -1369,6 +1448,7 @@
       selectedBatchId = null;
       savePrefs();
       render();
+      autoFillFrom(true);
     }
 
     function addPage() {
@@ -1448,13 +1528,50 @@
       return `${prefix}${p.name} (No Order yet)`;
     }
 
+    /* Auto-fill the "From" running number with the next free number of the selected order */
+    let lastAutoFrom = '';
+    function getNextRunningNo() {
+      const sheetEl = document.getElementById('tlSheetSelect');
+      const sheetId = (sheetEl && sheetEl.value) || prefs.activePageId;
+      const page = dbData.pages && dbData.pages[sheetId];
+      if (!page) return null;
+      const batches = getBatchesList(page);
+      if (batches.length === 0) return null;
+      const batch = batches.find(b => b.id === selectedBatchId) || batches[batches.length - 1];
+      const maxTo = getRunsList(page)
+        .filter(r => r.batchId === batch.id)
+        .reduce((m, r) => Math.max(m, Number(r.toNo) || 0), 0);
+      return maxTo + 1;
+    }
+
+    function autoFillFrom(force) {
+      const fromEl = document.getElementById('tlFrom');
+      if (!fromEl) return;
+      const active = document.activeElement;
+      if (!force && (active === fromEl || active === document.getElementById('tlTo'))) return;
+      // Do not overwrite a number the user typed by hand (unless forced by a batch/sheet change)
+      if (!force && fromEl.value !== '' && fromEl.value !== lastAutoFrom) return;
+      const next = getNextRunningNo();
+      if (next === null) return;
+      fromEl.value = next;
+      lastAutoFrom = String(next);
+      if (force) document.getElementById('tlTo').value = '';
+      updateRunPreview();
+    }
+
     function render() {
+      renderCore();
+      autoFillFrom(false);
+    }
+
+    function renderCore() {
       const pages = getPagesList();
       const page = getActivePage();
       if (!page) return;
 
       document.getElementById('activePageLabel').textContent = page.name;
 
+      // Sort matching Gross Sheets to the TOP when searching
       const sortedPages = [...pages].sort((a, b) => {
         if (!searchQuery) return (a.createdAt || 0) - (b.createdAt || 0);
         const aMatch = pageMatchesSearch(a, searchQuery) ? 1 : 0;
@@ -1463,6 +1580,7 @@
         return (a.createdAt || 0) - (b.createdAt || 0);
       });
 
+      // Populate Top Gross Sheet Dropdown & Step 2 Gross Sheet Dropdown
       const topSelect = document.getElementById('topSheetSelect');
       const tlSelect = document.getElementById('tlSheetSelect');
       topSelect.innerHTML = '';
@@ -1487,6 +1605,7 @@
       topSelect.value = page.id;
       tlSelect.value = page.id;
 
+      // Show matching quick-tap pills when searching
       const searchRow = document.getElementById('searchResultsRow');
       if (searchQuery) {
         searchRow.classList.remove('hidden');
