@@ -450,6 +450,10 @@
       </div>
       <div class="entry-panel">
         <div class="field-group">
+          <label>Date</label>
+          <input type="date" id="batchDate" />
+        </div>
+        <div class="field-group">
           <label>Item Name</label>
           <input type="text" id="itemName" placeholder="Ex: Club Tea 78" />
         </div>
@@ -485,6 +489,7 @@
           <thead>
             <tr>
               <th>#</th>
+              <th>Date</th>
               <th>Time</th>
               <th>Item Name</th>
               <th>Order No</th>
@@ -510,6 +515,10 @@
       </div>
 
       <div class="entry-panel">
+        <div class="field-group">
+          <label>Date</label>
+          <input type="date" id="runDate" />
+        </div>
         <div class="field-group">
           <label>Select Gross Sheet</label>
           <select id="tlSheetSelect" onchange="onSelectSheetChange()"></select>
@@ -554,6 +563,7 @@
           <thead>
             <tr>
               <th>#</th>
+              <th>Date</th>
               <th>Time</th>
               <th>Shift</th>
               <th>Item / Order (Batch)</th>
@@ -632,6 +642,7 @@
     <div class="modal-box" style="max-width:400px;">
       <h3 class="modal-title">✏️ Edit Order Entry</h3>
       <div class="edit-form">
+        <div class="field-group"><label>Date</label><input type="date" id="edBatchDate"></div>
         <div class="field-group"><label>Item Name</label><input type="text" id="edItemName"></div>
         <div class="field-group"><label>Order No</label><input type="text" id="edOrderNo"></div>
         <div class="field-group"><label>Order Qty</label><input type="number" id="edOrderQty" min="1"></div>
@@ -651,6 +662,7 @@
     <div class="modal-box" style="max-width:360px;">
       <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
       <div class="edit-form">
+        <div class="field-group"><label>Date</label><input type="date" id="edRunDate"></div>
         <div class="field-group">
           <label>Shift</label>
           <select id="edTlShift">
@@ -795,6 +807,8 @@
         try { prefs = { ...prefs, ...JSON.parse(savedPrefs) }; } catch (e) {}
       }
       document.getElementById('dateInput').value = prefs.date;
+      document.getElementById('batchDate').value = todayLocal();
+      document.getElementById('runDate').value = todayLocal();
       updateShiftButtons();
       updateLockButton();
 
@@ -1085,6 +1099,21 @@
     function getRunsList(page) {
       return Object.values((page && page.runs) || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     }
+    function todayLocal() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+    function entryDate(o) {
+      if (o && o.date) return o.date;
+      if (o && o.createdAt && o.createdAt > 1000) {
+        const d = new Date(o.createdAt);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return '-';
+    }
+
     function getActivePage() {
       const list = getPagesList();
       if (list.length === 0) return null;
@@ -1219,6 +1248,7 @@
         const packingType = document.getElementById('packingType').value.trim();
         const grossWeight = document.getElementById('grossWeight').value.trim();
         const batchCode = document.getElementById('batchCode').value.trim();
+        const batchDate = document.getElementById('batchDate').value || todayLocal();
 
         if (!itemName || !orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !grossWeight || !batchCode) {
           alert('Please fill Item Name, Order No, Order Qty, Packing Type, Gross Weight, and Batch Code.');
@@ -1250,6 +1280,7 @@
         dbSet(`pages/${page.id}/batches/${newId}`, {
           id: newId,
           createdAt: now,
+          date: batchDate,
           time: timeStr,
           itemName,
           orderNo,
@@ -1303,6 +1334,7 @@
         const tlName = document.getElementById('tlName').value.trim();
         const fromNo = parseInt(document.getElementById('tlFrom').value);
         const toNo = parseInt(document.getElementById('tlTo').value);
+        const runDate = document.getElementById('runDate').value || todayLocal();
 
         if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
           alert('Please enter Team Leader Name and a valid Running Number range (From - To).');
@@ -1336,6 +1368,7 @@
           id: runId,
           createdAt: now,
           batchId,
+          date: runDate,
           time: timeStr,
           shift: prefs.shift,
           tlName,
@@ -1353,6 +1386,7 @@
         const b = page && page.batches && page.batches[bId];
         if (!b) return;
         editBatchId = bId;
+        document.getElementById('edBatchDate').value = entryDate(b) !== '-' ? entryDate(b) : todayLocal();
         document.getElementById('edItemName').value = b.itemName || page.name || '';
         document.getElementById('edOrderNo').value = b.orderNo;
         document.getElementById('edOrderQty').value = b.orderQty;
@@ -1374,13 +1408,14 @@
       const packingType = document.getElementById('edPackingType').value.trim();
       const grossWeight = document.getElementById('edGrossWeight').value.trim();
       const batchCode = document.getElementById('edBatchCode').value.trim();
+      const date = document.getElementById('edBatchDate').value || entryDate(b);
 
       if (!itemName || !orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !grossWeight || !batchCode) {
         alert('All fields must be filled validly.');
         return;
       }
 
-      const updated = { ...b, itemName, orderNo, orderQty, packingType, grossWeight, batchCode };
+      const updated = { ...b, date, itemName, orderNo, orderQty, packingType, grossWeight, batchCode };
       closeEditBatchModal();
       dbSet(`pages/${page.id}/name`, itemName);
       dbSet(`pages/${page.id}/batches/${b.id}`, updated);
@@ -1413,6 +1448,7 @@
         const r = page && page.runs && page.runs[rId];
         if (!r) return;
         editRunId = rId;
+        document.getElementById('edRunDate').value = entryDate(r) !== '-' ? entryDate(r) : todayLocal();
         document.getElementById('edTlShift').value = r.shift || prefs.shift;
         document.getElementById('edTlName').value = r.tlName;
         document.getElementById('edTlFrom').value = r.fromNo;
@@ -1427,6 +1463,7 @@
       if (!r) return;
 
       const shift = document.getElementById('edTlShift').value;
+      const date = document.getElementById('edRunDate').value || entryDate(r);
       const tlName = document.getElementById('edTlName').value.trim();
       const fromNo = parseInt(document.getElementById('edTlFrom').value);
       const toNo = parseInt(document.getElementById('edTlTo').value);
@@ -1436,7 +1473,7 @@
         return;
       }
 
-      const updated = { ...r, shift, tlName, fromNo, toNo, qty: toNo - fromNo + 1 };
+      const updated = { ...r, date, shift, tlName, fromNo, toNo, qty: toNo - fromNo + 1 };
       closeEditRunModal();
       dbSet(`pages/${page.id}/runs/${r.id}`, updated);
       showMsg('Running Entry Updated!');
@@ -1669,6 +1706,7 @@
         if (b.id === selectedBatchId) tr.classList.add('selected-row');
         tr.innerHTML = `
           <td>${idx + 1}</td>
+          <td>${escapeHtml(entryDate(b))}</td>
           <td>${escapeHtml(b.time)}</td>
           <td class="text-left" style="font-weight:700;">${escapeHtml(iName)}</td>
           <td class="bold-blue">${escapeHtml(b.orderNo)}</td>
@@ -1709,6 +1747,7 @@
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${idx + 1}</td>
+          <td>${escapeHtml(entryDate(r))}</td>
           <td>${escapeHtml(r.time)}</td>
           <td><span class="shift-pill">${escapeHtml(shiftVal)}</span></td>
           <td class="bold-blue">${escapeHtml(batchLabel)}</td>
@@ -1954,11 +1993,11 @@
         const bRuns = runs.filter(r => r.batchId === b.id);
         const iName = b.itemName || page.name;
         if (bRuns.length === 0) {
-          csv += `"${prefs.date}","${page.name}","${iName}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.grossWeight}","${b.batchCode}","","","",0,0%\n`;
+          csv += `"${entryDate(b)}","${page.name}","${iName}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.grossWeight}","${b.batchCode}","","","","",0,0%\n`;
         } else {
           bRuns.forEach(r => {
             const pct = b.orderQty > 0 ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
-            csv += `"${prefs.date}","${page.name}","${iName}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.grossWeight}","${b.batchCode}","${r.shift || ''}","${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
+            csv += `"${entryDate(r)}","${page.name}","${iName}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.grossWeight}","${b.batchCode}","${r.shift || ''}","${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
           });
         }
       });
