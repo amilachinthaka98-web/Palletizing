@@ -475,7 +475,7 @@
         </div>
         <div class="field-group">
           <button class="btn btn-primary" style="height:34px; justify-content:center;" onclick="addBatch()">
-            ➕ Add to Gross Sheet
+            ➕ Add (New Gross Sheet)
           </button>
         </div>
       </div>
@@ -1213,9 +1213,6 @@
     /* Step 1: Add Order Details (Item Name first, auto-renames Gross Sheet to Item Name) */
     function addBatch() {
       requirePin(() => {
-        const page = getActivePage();
-        if (!page) return;
-
         const itemName = document.getElementById('itemName').value.trim();
         const orderNo = document.getElementById('orderNo').value.trim();
         const orderQty = parseInt(document.getElementById('orderQty').value);
@@ -1232,6 +1229,21 @@
         const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const newId = 'b_' + now + '_' + Math.floor(Math.random() * 1000);
 
+        // Every order gets its OWN Gross Sheet.
+        // An existing sheet is reused only if it is still completely empty.
+        const isEmptyPage = (pg) => pg && getBatchesList(pg).length === 0 && getRunsList(pg).length === 0;
+        let page = getActivePage();
+        if (!isEmptyPage(page)) {
+          page = getPagesList().find(isEmptyPage) || null;
+        }
+        if (!page) {
+          const pageId = 'page_' + now + '_' + Math.floor(Math.random() * 1000);
+          dbSet(`pages/${pageId}`, { id: pageId, name: itemName, createdAt: now, batches: {}, runs: {} });
+          page = dbData.pages[pageId];
+        }
+        prefs.activePageId = page.id;
+        savePrefs();
+
         selectedBatchId = newId;
         // Set Gross Sheet name to Item Name automatically
         dbSet(`pages/${page.id}/name`, itemName);
@@ -1246,7 +1258,8 @@
           grossWeight,
           batchCode
         });
-        showMsg('Order Added!');
+        autoFillFrom(true);
+        showMsg('Order Added to its own Gross Sheet!');
       });
     }
 
