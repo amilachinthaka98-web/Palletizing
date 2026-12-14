@@ -601,9 +601,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h3 style="margin:0;">📊 Gross Summary (All Gross Sheets)</h3>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <label style="font-weight:700;">Select Order No:</label>
+          <label style="font-weight:700;">Select Sheet / Order:</label>
           <select id="summaryOrderFilter" style="width:auto; min-width:150px;" onchange="renderSummary()">
-            <option value="ALL">All Orders</option>
+            <option value="ALL">All Gross Sheets</option>
           </select>
           <button class="btn" onclick="shareSummary()">📦 Share Summary</button>
         </div>
@@ -875,7 +875,7 @@
       syncViaRest();
       flushPending();
       const ok = await loadFirebaseSDK();
-      if (!ok) { updateSyncBadge(); return; }   // REST sync keeps working without the SDK
+      if (!ok) { updateSyncBadge(); return; }
       try {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
@@ -888,7 +888,6 @@
     }
 
     function applyRemote(val) {
-      // Never overwrite local edits that have not been uploaded yet
       if (pendingOps.length > 0 || flushing) return;
       const h = JSON.stringify(val);
       if (h === lastRestHash) return;
@@ -1036,7 +1035,6 @@
     }
 
     function queueOp(op, path, value) {
-      // A newer write to the same path replaces an older queued one
       pendingOps = pendingOps.filter(o => o.path !== path);
       pendingOps.push(op === 'remove' ? { op, path } : { op, path, value });
       try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(pendingOps)); } catch (e) {}
@@ -1158,7 +1156,6 @@
       return found;
     }
 
-    /* Search helper: matches Item Name, Sheet Name, Order No, or Batch Code */
     function pageMatchesSearch(page, q) {
       if (!q) return false;
       const needle = q.toLowerCase();
@@ -1271,7 +1268,6 @@
       });
     }
 
-    /* Step 1: Add Order Details (Item Name first, auto-renames Gross Sheet to Item Name) */
     function addBatch() {
       requirePin(() => {
         const itemName = document.getElementById('itemName').value.trim();
@@ -1292,8 +1288,6 @@
         const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const newId = 'b_' + now + '_' + Math.floor(Math.random() * 1000);
 
-        // Every order gets its OWN Gross Sheet.
-        // An existing sheet is reused only if it is still completely empty.
         const isEmptyPage = (pg) => pg && getBatchesList(pg).length === 0 && getRunsList(pg).length === 0;
         let page = getActivePage();
         if (!isEmptyPage(page)) {
@@ -1308,7 +1302,6 @@
         savePrefs();
 
         selectedBatchId = newId;
-        // Set Gross Sheet name to Item Name automatically
         dbSet(`pages/${page.id}/name`, itemName);
         dbSet(`pages/${page.id}/batches/${newId}`, {
           id: newId,
@@ -1350,7 +1343,6 @@
       document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)${plt}`;
     }
 
-    /* Step 2: Add Team Leader Running Number Range */
     function addRunningLog() {
       requirePin(() => {
         const sheetId = document.getElementById('tlSheetSelect').value || prefs.activePageId;
@@ -1615,7 +1607,6 @@
       return `${prefix}${p.name} (No Order yet)`;
     }
 
-    /* Auto-fill the "From" running number with the next free number of the selected order */
     let lastAutoFrom = '';
     function getNextRunningNo() {
       const sheetEl = document.getElementById('tlSheetSelect');
@@ -1636,7 +1627,6 @@
       if (!fromEl) return;
       const active = document.activeElement;
       if (!force && (active === fromEl || active === document.getElementById('tlTo'))) return;
-      // Do not overwrite a number the user typed by hand (unless forced by a batch/sheet change)
       if (!force && fromEl.value !== '' && fromEl.value !== lastAutoFrom) return;
       const next = getNextRunningNo();
       if (next === null) return;
@@ -1658,7 +1648,6 @@
 
       document.getElementById('activePageLabel').textContent = page.name;
 
-      // Sort matching Gross Sheets to the TOP when searching
       const sortedPages = [...pages].sort((a, b) => {
         if (!searchQuery) return (a.createdAt || 0) - (b.createdAt || 0);
         const aMatch = pageMatchesSearch(a, searchQuery) ? 1 : 0;
@@ -1667,7 +1656,6 @@
         return (a.createdAt || 0) - (b.createdAt || 0);
       });
 
-      // Populate Top Gross Sheet Dropdown & Step 2 Gross Sheet Dropdown
       const topSelect = document.getElementById('topSheetSelect');
       const tlSelect = document.getElementById('tlSheetSelect');
       topSelect.innerHTML = '';
@@ -1692,7 +1680,6 @@
       topSelect.value = page.id;
       tlSelect.value = page.id;
 
-      // Show matching quick-tap pills when searching
       const searchRow = document.getElementById('searchResultsRow');
       if (searchQuery) {
         searchRow.classList.remove('hidden');
@@ -1825,53 +1812,53 @@
       if (tab === 'summary') renderSummary();
     }
 
+    /* Separate summary per Gross Sheet / Order entry even if Order No is identical across sheets */
     function getOrderSummaries() {
-      const map = {};
+      const list = [];
       getPagesList().forEach(page => {
         const batches = getBatchesList(page);
         const runs = getRunsList(page);
         batches.forEach(b => {
-          const key = b.orderNo.trim().toUpperCase();
-          if (!map[key]) {
-            map[key] = {
-              key,
-              orderNo: b.orderNo.trim(),
-              itemNames: new Set(),
-              orderQty: Number(b.orderQty) || 0,
-              grossedQty: 0,
-              pallets: 0,
-              palletMissing: false,
-              packingTypes: new Set(),
-              grossWeights: new Set(),
-              teamLeaders: {},
-              sheets: {}
-            };
-          }
+          const key = `${page.id}::${b.id}`;
           const iName = (b.itemName || page.name || '').trim();
-          if (iName) map[key].itemNames.add(iName);
-          if (Number(b.orderQty) > 0) map[key].orderQty = Number(b.orderQty);
-          if (b.packingType) map[key].packingTypes.add(b.packingType);
-          if (b.grossWeight) map[key].grossWeights.add(b.grossWeight);
-
           const bPer = Number(b.ctnPerPallet) || 0;
-          const bGrossed = runs.filter(r => r.batchId === b.id).reduce((a, r) => a + r.qty, 0);
-          if (bPer > 0) map[key].pallets += bGrossed / bPer;
-          else if (bGrossed > 0) map[key].palletMissing = true;
+          const bRuns = runs.filter(r => r.batchId === b.id);
+          let grossedQty = 0;
+          let pallets = 0;
+          const teamLeaders = {};
 
-          runs.filter(r => r.batchId === b.id).forEach(r => {
-            map[key].grossedQty += r.qty;
-            map[key].sheets[page.name] = (map[key].sheets[page.name] || 0) + r.qty;
-            if (!map[key].teamLeaders[r.tlName]) {
-              map[key].teamLeaders[r.tlName] = { qty: 0, pallets: 0, ranges: [] };
+          bRuns.forEach(r => {
+            grossedQty += r.qty;
+            if (bPer > 0) pallets += r.qty / bPer;
+            if (!teamLeaders[r.tlName]) {
+              teamLeaders[r.tlName] = { qty: 0, pallets: 0, ranges: [] };
             }
-            map[key].teamLeaders[r.tlName].qty += r.qty;
-            if (bPer > 0) map[key].teamLeaders[r.tlName].pallets += r.qty / bPer;
+            teamLeaders[r.tlName].qty += r.qty;
+            if (bPer > 0) teamLeaders[r.tlName].pallets += r.qty / bPer;
             const sh = r.shift ? ` (${r.shift})` : '';
-            map[key].teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}${sh}`);
+            teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}${sh}`);
+          });
+
+          list.push({
+            key,
+            pageId: page.id,
+            sheetName: (page.name || page.id).trim(),
+            batchCode: (b.batchCode || '').trim(),
+            date: entryDate(b),
+            orderNo: (b.orderNo || '').trim(),
+            itemNames: new Set(iName ? [iName] : []),
+            orderQty: Number(b.orderQty) || 0,
+            grossedQty,
+            pallets,
+            palletMissing: bPer <= 0 && grossedQty > 0,
+            packingTypes: new Set(b.packingType ? [b.packingType] : []),
+            grossWeights: new Set(b.grossWeight ? [b.grossWeight] : []),
+            teamLeaders,
+            sheets: { [page.name]: grossedQty }
           });
         });
       });
-      return Object.values(map);
+      return list;
     }
 
     function renderSummary() {
@@ -1879,12 +1866,12 @@
       const filterSelect = document.getElementById('summaryOrderFilter');
       const prevVal = filterSelect.value || 'ALL';
 
-      filterSelect.innerHTML = '<option value="ALL">All Orders (' + orders.length + ')</option>';
+      filterSelect.innerHTML = '<option value="ALL">All Gross Sheets (' + orders.length + ')</option>';
       orders.forEach(o => {
         const iLabel = [...o.itemNames].join(', ');
         const opt = document.createElement('option');
         opt.value = o.key;
-        opt.textContent = iLabel ? `${o.orderNo} — ${iLabel}` : o.orderNo;
+        opt.textContent = `${o.orderNo}${iLabel ? ' — ' + iLabel : ''}${o.batchCode ? ' [' + o.batchCode + ']' : ''}`;
         filterSelect.appendChild(opt);
       });
 
@@ -1898,7 +1885,7 @@
       chipsEl.innerHTML = '';
       const allBtn = document.createElement('button');
       allBtn.className = 'btn ' + (activeFilter === 'ALL' ? 'btn-active' : '');
-      allBtn.textContent = 'All Orders';
+      allBtn.textContent = 'All Gross Sheets';
       allBtn.onclick = () => { filterSelect.value = 'ALL'; renderSummary(); };
       chipsEl.appendChild(allBtn);
 
@@ -1906,7 +1893,8 @@
         const iLabel = [...o.itemNames].join(', ');
         const chip = document.createElement('button');
         chip.className = 'btn ' + (activeFilter === o.key ? 'btn-active' : '');
-        chip.textContent = iLabel ? `${iLabel} (${o.orderNo})` : o.orderNo;
+        const batchTag = o.batchCode ? ` - ${o.batchCode}` : '';
+        chip.textContent = iLabel ? `${iLabel} (${o.orderNo}${batchTag})` : `${o.orderNo}${batchTag}`;
         chip.onclick = () => { filterSelect.value = o.key; renderSummary(); };
         chipsEl.appendChild(chip);
       });
@@ -1936,10 +1924,6 @@
           })
           .join('<br>') || 'No Team Leader entries yet';
 
-        const sheetHtml = Object.entries(o.sheets)
-          .map(([sName, q]) => `${escapeHtml(sName)}: <b>${q}</b>`)
-          .join(' | ') || 'None';
-
         const card = document.createElement('div');
         card.className = 'order-card';
         card.innerHTML = `
@@ -1957,7 +1941,7 @@
           <div class="pallet-box">
             <div>
               <div class="pl-label">🧱 PALLETS (GROSSED)</div>
-              ${o.palletMissing ? '<div class="pl-sub" style="text-align:left;">⚠️ Ctns per Pallet missing in some orders</div>' : ''}
+              ${o.palletMissing ? '<div class="pl-sub" style="text-align:left;">⚠️ Ctns per Pallet missing</div>' : ''}
             </div>
             <div class="pl-val">${o.pallets > 0 ? fmtNum2(o.pallets) : '-'}</div>
           </div>
@@ -1976,8 +1960,8 @@
             </div>
           </div>
           <div class="meta-tags">
+            <div><b>Sheet:</b> ${escapeHtml(o.sheetName)} | <b>Batch:</b> ${escapeHtml(o.batchCode || '-')} | <b>Date:</b> ${escapeHtml(o.date)}</div>
             <div><b>Packing:</b> ${escapeHtml([...o.packingTypes].join(', '))} | <b>GW:</b> ${escapeHtml([...o.grossWeights].join(', '))}</div>
-            <div><b>Sheets:</b> ${sheetHtml}</div>
             <div style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1;">
               <b>Team Leaders:</b><br>${tlHtml}
             </div>
@@ -1996,7 +1980,7 @@
       let text = `📊 *GROSS SUMMARY*\n📅 Date: ${prefs.date}\n------------------------\n`;
       list.forEach(o => {
         const pct = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100).toFixed(1) : '0.0';
-        text += `🍃 *${[...o.itemNames].join(', ')}*\n📦 *Order: ${o.orderNo}*\n• Order Qty: ${o.orderQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n${o.pallets > 0 ? '• 🧱 Pallets: ' + fmtNum2(o.pallets) + '\n' : ''}• Remaining: ${Math.max(0, o.orderQty - o.grossedQty)}\n`;
+        text += `🍃 *${[...o.itemNames].join(', ')}*\n📦 *Order: ${o.orderNo}* (${o.sheetName}${o.batchCode ? ' | Batch: ' + o.batchCode : ''})\n• Order Qty: ${o.orderQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n${o.pallets > 0 ? '• 🧱 Pallets: ' + fmtNum2(o.pallets) + '\n' : ''}• Remaining: ${Math.max(0, o.orderQty - o.grossedQty)}\n`;
         Object.entries(o.teamLeaders).forEach(([name, info]) => {
           text += `  - ${name}: ${info.qty} Ctns (${info.ranges.join(', ')})\n`;
         });
