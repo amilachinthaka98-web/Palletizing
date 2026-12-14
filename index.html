@@ -315,6 +315,11 @@
       padding: 6px;
       border-radius: 6px;
     }
+    .pallet-box { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; padding:10px 12px; border-radius:10px; background:#eff6ff; border:2px solid var(--primary); }
+    .pallet-box .pl-label { font-size:12px; font-weight:800; color:#475569; }
+    .pallet-box .pl-val { font-size:30px; font-weight:900; color:var(--primary); line-height:1; }
+    .pallet-box .pl-sub { font-size:11px; color:#475569; font-weight:700; text-align:right; }
+    .pallet-sub { display:block; font-size:10px; font-weight:600; color:#64748b; }
     .stat-label { font-size: 10px; color: #64748b; font-weight: 700; }
     .stat-val { font-size: 14px; font-weight: 800; color: #0f172a; }
     .meta-tags { font-size: 11px; color: #475569; line-height: 1.55; margin-top: 6px; }
@@ -478,6 +483,10 @@
           <input type="text" id="batchCode" placeholder="Ex: B2612-01" />
         </div>
         <div class="field-group">
+          <label>Ctns per Pallet</label>
+          <input type="number" id="ctnPerPallet" placeholder="Ex: 50" min="1" />
+        </div>
+        <div class="field-group">
           <button class="btn btn-primary" style="height:34px; justify-content:center;" onclick="addBatch()">
             ➕ Add (New Gross Sheet)
           </button>
@@ -499,6 +508,7 @@
               <th>Batch Code</th>
               <th>Grossed</th>
               <th>%</th>
+              <th>Pallets</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -570,6 +580,7 @@
               <th>Team Leader Name</th>
               <th>Running No (From - To)</th>
               <th>Grossed Qty</th>
+              <th>Pallets</th>
               <th>% of Order Qty</th>
               <th>Action</th>
             </tr>
@@ -649,6 +660,7 @@
         <div class="field-group"><label>Packing Type</label><input type="text" id="edPackingType"></div>
         <div class="field-group"><label>Gross Weight</label><input type="text" id="edGrossWeight"></div>
         <div class="field-group"><label>Batch Code</label><input type="text" id="edBatchCode"></div>
+        <div class="field-group"><label>Ctns per Pallet</label><input type="number" id="edCtnPerPallet" min="1"></div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditBatch()">Save</button>
           <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditBatchModal()">Cancel</button>
@@ -1105,6 +1117,26 @@
       const day = String(d.getDate()).padStart(2, '0');
       return `${d.getFullYear()}-${m}-${day}`;
     }
+    function fmtNum2(v) {
+      return (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+    function palletCount(qty, per) {
+      per = Number(per);
+      if (!per || per <= 0) return null;
+      return qty / per;
+    }
+    function fmtPallets(qty, per) {
+      const v = palletCount(qty, per);
+      if (v === null) return '-';
+      return (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+    function palletBreakdown(qty, per) {
+      per = Number(per);
+      if (!per || per <= 0) return '';
+      const full = Math.floor(qty / per);
+      const rem = qty - full * per;
+      return rem > 0 ? `${full} full + ${rem} ctns` : `${full} full`;
+    }
     function entryDate(o) {
       if (o && o.date) return o.date;
       if (o && o.createdAt && o.createdAt > 1000) {
@@ -1249,6 +1281,7 @@
         const grossWeight = document.getElementById('grossWeight').value.trim();
         const batchCode = document.getElementById('batchCode').value.trim();
         const batchDate = document.getElementById('batchDate').value || todayLocal();
+        const ctnPerPallet = parseInt(document.getElementById('ctnPerPallet').value) || 0;
 
         if (!itemName || !orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !grossWeight || !batchCode) {
           alert('Please fill Item Name, Order No, Order Qty, Packing Type, Gross Weight, and Batch Code.');
@@ -1287,7 +1320,8 @@
           orderQty,
           packingType,
           grossWeight,
-          batchCode
+          batchCode,
+          ctnPerPallet
         });
         autoFillFrom(true);
         showMsg('Order Added to its own Gross Sheet!');
@@ -1312,7 +1346,8 @@
         count = toVal - fromVal + 1;
       }
       const pct = (batch && batch.orderQty > 0) ? ((count / batch.orderQty) * 100).toFixed(1) : '0.0';
-      document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
+      const plt = (batch && batch.ctnPerPallet) ? ` | ${fmtPallets(count, batch.ctnPerPallet)} Plt` : '';
+      document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)${plt}`;
     }
 
     /* Step 2: Add Team Leader Running Number Range */
@@ -1393,6 +1428,7 @@
         document.getElementById('edPackingType').value = b.packingType;
         document.getElementById('edGrossWeight').value = b.grossWeight;
         document.getElementById('edBatchCode').value = b.batchCode;
+        document.getElementById('edCtnPerPallet').value = b.ctnPerPallet || '';
         document.getElementById('editBatchModal').classList.add('show');
       });
     }
@@ -1409,13 +1445,14 @@
       const grossWeight = document.getElementById('edGrossWeight').value.trim();
       const batchCode = document.getElementById('edBatchCode').value.trim();
       const date = document.getElementById('edBatchDate').value || entryDate(b);
+      const ctnPerPallet = parseInt(document.getElementById('edCtnPerPallet').value) || 0;
 
       if (!itemName || !orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !grossWeight || !batchCode) {
         alert('All fields must be filled validly.');
         return;
       }
 
-      const updated = { ...b, date, itemName, orderNo, orderQty, packingType, grossWeight, batchCode };
+      const updated = { ...b, date, itemName, orderNo, orderQty, packingType, grossWeight, batchCode, ctnPerPallet };
       closeEditBatchModal();
       dbSet(`pages/${page.id}/name`, itemName);
       dbSet(`pages/${page.id}/batches/${b.id}`, updated);
@@ -1693,12 +1730,15 @@
       bBody.innerHTML = '';
       let sheetOrderTotal = 0;
       let sheetGrossedTotal = 0;
+      let sheetPallets = 0;
+      let sheetHasPallet = false;
 
       batches.forEach((b, idx) => {
         const grossed = runs.filter(r => r.batchId === b.id).reduce((s, r) => s + r.qty, 0);
         const pct = b.orderQty > 0 ? ((grossed / b.orderQty) * 100).toFixed(1) : '0.0';
         sheetOrderTotal += Number(b.orderQty) || 0;
         sheetGrossedTotal += grossed;
+        if (Number(b.ctnPerPallet) > 0) { sheetPallets += grossed / Number(b.ctnPerPallet); sheetHasPallet = true; }
         const iName = b.itemName || page.name || '-';
 
         const tr = document.createElement('tr');
@@ -1716,6 +1756,7 @@
           <td>${escapeHtml(b.batchCode)}</td>
           <td class="bold-green">${grossed.toLocaleString()}</td>
           <td class="bold-green">${pct}%</td>
+          <td class="bold-blue">${fmtPallets(grossed, b.ctnPerPallet)}<span class="pallet-sub">${b.ctnPerPallet ? palletBreakdown(grossed, b.ctnPerPallet) + ' (@' + b.ctnPerPallet + ')' : ''}</span></td>
           <td>
             <button class="act-btn sel-btn" onclick="selectBatch('${b.id}')">Select</button>
             <button class="act-btn edit-btn" onclick="openEditBatch('${b.id}')">Edit</button>
@@ -1727,7 +1768,8 @@
 
       const sheetPct = sheetOrderTotal > 0 ? ((sheetGrossedTotal / sheetOrderTotal) * 100) : 0;
       document.getElementById('sheetProgressText').textContent =
-        `${sheetGrossedTotal.toLocaleString()} / ${sheetOrderTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)`;
+        `${sheetGrossedTotal.toLocaleString()} / ${sheetOrderTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)` +
+        (sheetHasPallet ? ` | 🧱 ${(Math.round(sheetPallets * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} Pallets` : '');
 
       const barEl = document.getElementById('sheetProgressBar');
       barEl.style.width = `${Math.min(100, sheetPct).toFixed(1)}%`;
@@ -1754,6 +1796,7 @@
           <td class="text-left" style="font-weight:700;">${escapeHtml(r.tlName)}</td>
           <td><b>${r.fromNo}</b> - <b>${r.toNo}</b></td>
           <td class="bold-green">${r.qty.toLocaleString()}</td>
+          <td class="bold-blue">${fmtPallets(r.qty, b && b.ctnPerPallet)}<span class="pallet-sub">${b && b.ctnPerPallet ? palletBreakdown(r.qty, b.ctnPerPallet) : ''}</span></td>
           <td class="bold-green">${pct}%</td>
           <td>
             <button class="act-btn edit-btn" onclick="openEditRun('${r.id}')">Edit</button>
@@ -1796,6 +1839,8 @@
               itemNames: new Set(),
               orderQty: Number(b.orderQty) || 0,
               grossedQty: 0,
+              pallets: 0,
+              palletMissing: false,
               packingTypes: new Set(),
               grossWeights: new Set(),
               teamLeaders: {},
@@ -1808,13 +1853,19 @@
           if (b.packingType) map[key].packingTypes.add(b.packingType);
           if (b.grossWeight) map[key].grossWeights.add(b.grossWeight);
 
+          const bPer = Number(b.ctnPerPallet) || 0;
+          const bGrossed = runs.filter(r => r.batchId === b.id).reduce((a, r) => a + r.qty, 0);
+          if (bPer > 0) map[key].pallets += bGrossed / bPer;
+          else if (bGrossed > 0) map[key].palletMissing = true;
+
           runs.filter(r => r.batchId === b.id).forEach(r => {
             map[key].grossedQty += r.qty;
             map[key].sheets[page.name] = (map[key].sheets[page.name] || 0) + r.qty;
             if (!map[key].teamLeaders[r.tlName]) {
-              map[key].teamLeaders[r.tlName] = { qty: 0, ranges: [] };
+              map[key].teamLeaders[r.tlName] = { qty: 0, pallets: 0, ranges: [] };
             }
             map[key].teamLeaders[r.tlName].qty += r.qty;
+            if (bPer > 0) map[key].teamLeaders[r.tlName].pallets += r.qty / bPer;
             const sh = r.shift ? ` (${r.shift})` : '';
             map[key].teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}${sh}`);
           });
@@ -1880,7 +1931,8 @@
         const tlHtml = Object.entries(o.teamLeaders)
           .map(([name, info]) => {
             const tlPct = o.orderQty > 0 ? ((info.qty / o.orderQty) * 100).toFixed(1) : '0.0';
-            return `• <b>${escapeHtml(name)}</b>: ${info.qty} Ctns (${tlPct}%) [No: ${escapeHtml(info.ranges.join(', '))}]`;
+            const tlPlt = info.pallets > 0 ? ` | 🧱 ${fmtNum2(info.pallets)} Plt` : '';
+            return `• <b>${escapeHtml(name)}</b>: ${info.qty} Ctns (${tlPct}%)${tlPlt} [No: ${escapeHtml(info.ranges.join(', '))}]`;
           })
           .join('<br>') || 'No Team Leader entries yet';
 
@@ -1901,6 +1953,13 @@
           <div style="font-size:11px; font-weight:700; color:#475569;">Order Qty Progress (${o.grossedQty.toLocaleString()} / ${o.orderQty.toLocaleString()})</div>
           <div class="progress-bg">
             <div class="progress-fill ${isDone ? 'done' : ''}" style="width: ${pctBar.toFixed(1)}%"></div>
+          </div>
+          <div class="pallet-box">
+            <div>
+              <div class="pl-label">🧱 PALLETS (GROSSED)</div>
+              ${o.palletMissing ? '<div class="pl-sub" style="text-align:left;">⚠️ Ctns per Pallet missing in some orders</div>' : ''}
+            </div>
+            <div class="pl-val">${o.pallets > 0 ? fmtNum2(o.pallets) : '-'}</div>
           </div>
           <div class="stat-row">
             <div>
@@ -1937,7 +1996,7 @@
       let text = `📊 *GROSS SUMMARY*\n📅 Date: ${prefs.date}\n------------------------\n`;
       list.forEach(o => {
         const pct = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100).toFixed(1) : '0.0';
-        text += `🍃 *${[...o.itemNames].join(', ')}*\n📦 *Order: ${o.orderNo}*\n• Order Qty: ${o.orderQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n• Remaining: ${Math.max(0, o.orderQty - o.grossedQty)}\n`;
+        text += `🍃 *${[...o.itemNames].join(', ')}*\n📦 *Order: ${o.orderNo}*\n• Order Qty: ${o.orderQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n${o.pallets > 0 ? '• 🧱 Pallets: ' + fmtNum2(o.pallets) + '\n' : ''}• Remaining: ${Math.max(0, o.orderQty - o.grossedQty)}\n`;
         Object.entries(o.teamLeaders).forEach(([name, info]) => {
           text += `  - ${name}: ${info.qty} Ctns (${info.ranges.join(', ')})\n`;
         });
