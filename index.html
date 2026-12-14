@@ -3,14 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1a66cc" />
   <title>Gross Weight Monitoring Report</title>
-  <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231a66cc'/%3E%3Cstop offset='100%25' stop-color='%230d3b7a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23bg)'/%3E%3Crect x='96' y='368' width='320' height='20' rx='4' fill='%23d97706'/%3E%3Crect x='110' y='388' width='36' height='28' rx='3' fill='%2392400e'/%3E%3Crect x='238' y='388' width='36' height='28' rx='3' fill='%2392400e'/%3E%3Crect x='366' y='388' width='36' height='28' rx='3' fill='%2392400e'/%3E%3Crect x='96' y='416' width='320' height='16' rx='4' fill='%23b45309'/%3E%3Crect x='106' y='274' width='96' height='90' rx='6' fill='%23f59e0b' stroke='%2378350f' stroke-width='4'/%3E%3Crect x='144' y='274' width='20' height='26' fill='%23fef3c7'/%3E%3Crect x='208' y='274' width='96' height='90' rx='6' fill='%23fbbf24' stroke='%2378350f' stroke-width='4'/%3E%3Crect x='246' y='274' width='20' height='26' fill='%23fef3c7'/%3E%3Crect x='310' y='274' width='96' height='90' rx='6' fill='%23f59e0b' stroke='%2378350f' stroke-width='4'/%3E%3Crect x='348' y='274' width='20' height='26' fill='%23fef3c7'/%3E%3Crect x='128' y='178' width='124' height='92' rx='6' fill='%23fbbf24' stroke='%2378350f' stroke-width='4'/%3E%3Crect x='180' y='178' width='20' height='26' fill='%23fef3c7'/%3E%3Crect x='142' y='220' width='48' height='26' rx='4' fill='%23ffffff'/%3E%3Ctext x='166' y='239' font-family='Arial,sans-serif' font-size='18' font-weight='bold' fill='%230f172a' text-anchor='middle'%3EGW%3C/text%3E%3Crect x='258' y='178' width='124' height='92' rx='6' fill='%23f59e0b' stroke='%2378350f' stroke-width='4'/%3E%3Crect x='310' y='178' width='20' height='26' fill='%23fef3c7'/%3E%3Ccircle cx='380' cy='132' r='68' fill='%2316a34a' stroke='%23ffffff' stroke-width='8'/%3E%3Cpath d='M348 164 C348 122, 376 92, 414 92 C414 130, 386 164, 348 164 Z' fill='%23ffffff'/%3E%3Cpath d='M348 164 L394 114' stroke='%2316a34a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link id="appleIcon" rel="apple-touch-icon" href="" />
-  <link id="appManifest" rel="manifest" href="" />
-
-  <!-- Firebase SDK is loaded dynamically (with fallback version) inside the script below -->
-
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3681/3681705.png">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3681/3681705.png">
   <style>
     :root {
       --primary: #1a66cc;
@@ -31,6 +26,8 @@
       color: var(--text);
       font-size: 13px;
     }
+
+    /* Clean Report Heading */
     .report-header {
       background: #fff;
       border: 1.5px solid var(--dark-border);
@@ -39,7 +36,14 @@
       padding: 8px 12px;
       text-align: center;
     }
-    .report-header h1 { margin: 0; font-size: 17px; font-weight: 800; color: #0f172a; }
+    .report-header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -51,19 +55,6 @@
       border-radius: 8px;
       margin-bottom: 6px;
     }
-    .sync-badge {
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .sync-live { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .sync-local { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .sync-off { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .btn {
       padding: 5px 10px;
       border: 1px solid var(--border);
@@ -83,6 +74,7 @@
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-amber { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
     .btn-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     input, select {
       padding: 6px 8px;
       border: 1px solid var(--border);
@@ -91,37 +83,18 @@
       background: #fff;
       width: 100%;
     }
+
+    /* Sheet Tabs Bar */
     .tabs-bar {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
       background: var(--card);
-      padding: 8px;
+      padding: 6px 8px;
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 6px;
-    }
-    .sheet-top-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .sheet-selector-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    @media (max-width: 520px) {
-      .sheet-selector-row { grid-template-columns: 1fr; }
-    }
-    .search-results-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-      font-size: 11px;
-      color: #475569;
     }
     .summary-pill {
       display: flex;
@@ -136,6 +109,8 @@
       flex-wrap: wrap;
     }
     .summary-count { color: var(--primary); font-size: 15px; }
+
+    /* Section Card */
     .section-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -156,6 +131,8 @@
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 5px;
     }
+
+    /* Data Entry Grid */
     .entry-panel {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -164,15 +141,8 @@
     }
     .field-group { display: flex; flex-direction: column; gap: 3px; }
     .field-group label { font-size: 11px; font-weight: 700; color: #475569; }
-    .shift-btn-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-    }
-    .shift-btn-group .btn {
-      justify-content: center;
-      padding: 6px 4px;
-    }
+
+    /* Running Number Highlight Box */
     .running-panel {
       background: #f8fafc;
       border: 1.5px solid #93c5fd;
@@ -190,6 +160,8 @@
       font-size: 12px;
       text-align: center;
     }
+
+    /* Tables */
     .table-wrap {
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -205,20 +177,18 @@
       font-size: 12px;
       white-space: nowrap;
     }
-    th { background: #f1f5f9; font-weight: 700; position: sticky; top: 0; z-index: 2; }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
     tr:nth-child(even) { background: #fafafa; }
     tr.selected-row { background: #dbeafe !important; }
     .text-left { text-align: left; }
     .bold-blue { font-weight: 700; color: var(--primary); }
     .bold-green { font-weight: 700; color: var(--green); }
-    .shift-pill {
-      background: #e0e7ff;
-      color: #3730a3;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-    }
     .act-btn {
       border-radius: 4px;
       padding: 3px 7px;
@@ -230,6 +200,7 @@
     .sel-btn { background: #dcfce7; color: #166534; border-color: #86efac; margin-right: 3px; }
     .edit-btn { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; margin-right: 3px; }
     .del-btn { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
     .footer-stats {
       display: flex;
       justify-content: space-between;
@@ -241,6 +212,8 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+
+    /* Progress Bar */
     .progress-bg {
       width: 100%;
       height: 12px;
@@ -249,8 +222,14 @@
       overflow: hidden;
       margin: 6px 0;
     }
-    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
     .progress-fill.done { background: var(--green); }
+
+    /* Summary View */
     .summary-controls {
       background: var(--card);
       border: 1px solid var(--border);
@@ -277,32 +256,19 @@
     .order-card-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1.5px solid #e2e8f0;
-      padding-bottom: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
     }
-    .sum-item-title {
-      font-size: 18px;
-      font-weight: 900;
-      color: #0f172a;
-      line-height: 1.2;
-    }
-    .sum-order-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--primary);
-      margin-top: 3px;
-    }
+    .order-badge { font-size: 15px; font-weight: 800; color: var(--primary); }
     .pct-badge {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: #dbeafe;
       color: #1e40af;
-      flex-shrink: 0;
     }
     .pct-done { background: #dcfce7; color: #166534; }
     .stat-row {
@@ -315,14 +281,11 @@
       padding: 6px;
       border-radius: 6px;
     }
-    .pallet-box { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; padding:10px 12px; border-radius:10px; background:#eff6ff; border:2px solid var(--primary); }
-    .pallet-box .pl-label { font-size:12px; font-weight:800; color:#475569; }
-    .pallet-box .pl-val { font-size:30px; font-weight:900; color:var(--primary); line-height:1; }
-    .pallet-box .pl-sub { font-size:11px; color:#475569; font-weight:700; text-align:right; }
-    .pallet-sub { display:block; font-size:10px; font-weight:600; color:#64748b; }
     .stat-label { font-size: 10px; color: #64748b; font-weight: 700; }
     .stat-val { font-size: 14px; font-weight: 800; color: #0f172a; }
     .meta-tags { font-size: 11px; color: #475569; line-height: 1.55; margin-top: 6px; }
+
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -352,6 +315,8 @@
       background: #eff6ff;
       border-top: 3px solid var(--primary);
     }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -402,18 +367,24 @@
 </head>
 <body>
 
+  <!-- Clean Heading Only -->
   <div class="report-header">
     <h1>Gross Weight Monitoring Report</h1>
   </div>
 
+  <!-- VIEW 1: GROSS SHEETS -->
   <div id="sheetsView">
-    <!-- Top Toolbar (Shift removed from here and moved to Running Entry) -->
+    <!-- Top Controls -->
     <div class="toolbar">
-      <span class="sync-badge sync-local" id="syncBadge" onclick="forceReconnect()" title="Tap to Reconnect">🟡 Connecting...</span>
       <button class="btn btn-amber" id="lockBtn" onclick="toggleLock()">🔒 Locked</button>
 
       <label style="font-weight:700;">Date:</label>
       <input type="date" id="dateInput" style="width:auto;" />
+
+      <label style="font-weight:700;">Shift:</label>
+      <button class="btn shift-btn btn-active" onclick="setShift('6-2')">6-2</button>
+      <button class="btn shift-btn" onclick="setShift('2-10')">2-10</button>
+      <button class="btn shift-btn" onclick="setShift('10-6')">10-6</button>
 
       <button class="btn" onclick="exportExcel()">📊 Excel</button>
       <button class="btn" onclick="shareData()">📦 Share</button>
@@ -422,46 +393,25 @@
       <button class="btn" onclick="clearCurrentPage()">Clear</button>
     </div>
 
-    <!-- Gross Sheet Dropdown & Search Bar -->
+    <!-- Sheet Tabs -->
     <div class="tabs-bar">
-      <div class="sheet-top-row">
-        <div class="summary-pill">
-          <span>📦 <span id="activePageLabel">Gross Sheet 1</span>:</span>
-          <span class="summary-count" id="sheetProgressText">0 / 0 Ctns (0.0%)</span>
-        </div>
-        <button class="btn btn-green" onclick="addPage()">+ New Gross Sheet</button>
-        <button class="btn" onclick="removePage()">✕ Remove Sheet</button>
+      <div class="summary-pill">
+        <span>📦 <span id="activePageLabel">Gross Sheet 1</span>:</span>
+        <span class="summary-count" id="sheetProgressText">0 / 0 Ctns (0.0%)</span>
       </div>
 
-      <div class="sheet-selector-row">
-        <div class="field-group">
-          <label>🔍 Search Gross Sheet (Item Name / Order No / Batch)</label>
-          <input type="search" id="sheetSearchInput" placeholder="Search Item, Order No or Batch..." oninput="onSearchInput()" />
-        </div>
-        <div class="field-group">
-          <label>📂 Select Gross Sheet</label>
-          <select id="topSheetSelect" onchange="onTopSheetSelect()"></select>
-        </div>
-      </div>
-
-      <div class="search-results-row hidden" id="searchResultsRow"></div>
+      <div id="pageTabs" style="display:flex; gap:4px; flex-wrap:wrap;"></div>
+      <button class="btn btn-green" onclick="addPage()">+ New Gross Sheet</button>
+      <button class="btn" onclick="removePage()">✕ Remove Sheet</button>
     </div>
 
-    <!-- STEP 1: Order Details (Item Name FIRST, before Order No; S.T.D. removed) -->
+    <!-- STEP 1: Add Master Carton Batch to Gross Sheet -->
     <div class="section-card">
       <div class="section-title">
-        <span>1️⃣ Order Details (Gross Sheet Setup)</span>
+        <span>1️⃣ Master Carton Quantity (Gross Sheet Setup)</span>
         <span style="font-size:11px; color:#64748b;" id="statusMsg"></span>
       </div>
       <div class="entry-panel">
-        <div class="field-group">
-          <label>Date</label>
-          <input type="date" id="batchDate" />
-        </div>
-        <div class="field-group">
-          <label>Item Name</label>
-          <input type="text" id="itemName" placeholder="Ex: Club Tea 78" />
-        </div>
         <div class="field-group">
           <label>Order No</label>
           <input type="text" id="orderNo" placeholder="Ex: JO-386" />
@@ -472,7 +422,11 @@
         </div>
         <div class="field-group">
           <label>Packing Type</label>
-          <input type="text" id="packingType" placeholder="Ex: 2g*100*10" />
+          <input type="text" id="packingType" placeholder="Ex: Master Carton" />
+        </div>
+        <div class="field-group">
+          <label>S.T.D.</label>
+          <input type="text" id="stdVal" placeholder="Ex: 20 x 50g" />
         </div>
         <div class="field-group">
           <label>Gross Weight</label>
@@ -483,12 +437,12 @@
           <input type="text" id="batchCode" placeholder="Ex: B2612-01" />
         </div>
         <div class="field-group">
-          <label>Ctns per Pallet</label>
-          <input type="number" id="ctnPerPallet" placeholder="Ex: 50" min="1" />
+          <label>Master Carton Quantity</label>
+          <input type="number" id="masterQty" placeholder="Ex: 100" min="1" />
         </div>
         <div class="field-group">
           <button class="btn btn-primary" style="height:34px; justify-content:center;" onclick="addBatch()">
-            ➕ Add (New Gross Sheet)
+            ➕ Add to Gross Sheet
           </button>
         </div>
       </div>
@@ -498,17 +452,16 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Date</th>
               <th>Time</th>
-              <th>Item Name</th>
               <th>Order No</th>
               <th>Order Qty</th>
               <th>Packing Type</th>
+              <th>S.T.D.</th>
               <th>Gross Weight</th>
               <th>Batch Code</th>
+              <th>Master Carton Qty</th>
               <th>Grossed</th>
               <th>%</th>
-              <th>Pallets</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -517,7 +470,7 @@
       </div>
     </div>
 
-    <!-- STEP 2: Team Leader Gross Entry (Includes Shift Selector here) -->
+    <!-- STEP 2: Team Leader Running Number Range Entry -->
     <div class="section-card running-panel">
       <div class="section-title">
         <span>2️⃣ Team Leader Gross Entry (Running Number Range)</span>
@@ -526,31 +479,19 @@
 
       <div class="entry-panel">
         <div class="field-group">
-          <label>Date</label>
-          <input type="date" id="runDate" />
-        </div>
-        <div class="field-group">
-          <label>Select Gross Sheet</label>
-          <select id="tlSheetSelect" onchange="onSelectSheetChange()"></select>
-        </div>
-        <div class="field-group">
-          <label>Shift</label>
-          <div class="shift-btn-group">
-            <button type="button" class="btn shift-btn btn-active" onclick="setShift('6-2')">6-2</button>
-            <button type="button" class="btn shift-btn" onclick="setShift('2-10')">2-10</button>
-            <button type="button" class="btn shift-btn" onclick="setShift('10-6')">10-6</button>
-          </div>
+          <label>Select Order / Batch</label>
+          <select id="tlBatchSelect" onchange="onSelectBatchChange()"></select>
         </div>
         <div class="field-group">
           <label>Team Leader Name</label>
           <input type="text" id="tlName" placeholder="Ex: Kamal" />
         </div>
         <div class="field-group">
-          <label>Running No From</label>
+          <label>Running No From (සිට)</label>
           <input type="number" id="tlFrom" placeholder="Ex: 1" min="1" oninput="updateRunPreview()" />
         </div>
         <div class="field-group">
-          <label>Running No To</label>
+          <label>Running No To (දක්වා)</label>
           <input type="number" id="tlTo" placeholder="Ex: 10" min="1" oninput="updateRunPreview()" />
         </div>
         <div class="field-group">
@@ -573,15 +514,12 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Date</th>
               <th>Time</th>
-              <th>Shift</th>
-              <th>Item / Order (Batch)</th>
+              <th>Order No (Batch)</th>
               <th>Team Leader Name</th>
               <th>Running No (From - To)</th>
               <th>Grossed Qty</th>
-              <th>Pallets</th>
-              <th>% of Order Qty</th>
+              <th>% of Master Carton</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -591,7 +529,7 @@
     </div>
 
     <div class="footer-stats">
-      <span id="grandTotalDisplay">All Gross Sheets: 0 / 0 Order Qty Grossed (0.0%)</span>
+      <span id="grandTotalDisplay">All Gross Sheets: 0 / 0 Master Cartons Grossed (0.0%)</span>
     </div>
   </div>
 
@@ -602,7 +540,7 @@
         <h3 style="margin:0;">📊 Gross Summary (All Gross Sheets)</h3>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <label style="font-weight:700;">Select Order No:</label>
-          <select id="summaryOrderFilter" style="width:auto; min-width:150px;" onchange="renderSummary()">
+          <select id="summaryOrderFilter" style="width:auto; min-width:140px;" onchange="renderSummary()">
             <option value="ALL">All Orders</option>
           </select>
           <button class="btn" onclick="shareSummary()">📦 Share Summary</button>
@@ -614,6 +552,7 @@
     <div class="summary-grid" id="summaryGrid"></div>
   </div>
 
+  <!-- Bottom Tab Navigation -->
   <div class="bottom-nav">
     <button class="nav-tab active" id="tabSheetsBtn" onclick="switchMainTab('sheets')">
       <span style="font-size:16px;">📋</span>
@@ -625,10 +564,10 @@
     </button>
   </div>
 
-  <!-- PIN Modal -->
+  <!-- PIN Lock Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
-      <h3 class="modal-title">🔒 Enter PIN to Unlock / Continue</h3>
+      <h3 class="modal-title">🔒 Enter PIN to Unlock / Edit</h3>
       <div class="pin-dots" id="pinDots"></div>
       <div id="pinError" style="color:var(--danger); font-size:12px; text-align:center; margin-bottom:6px; min-height:16px;"></div>
       <div class="pin-pad">
@@ -648,19 +587,18 @@
     </div>
   </div>
 
-  <!-- Edit Order Modal -->
+  <!-- Edit Batch Modal -->
   <div class="modal-backdrop" id="editBatchModal">
     <div class="modal-box" style="max-width:400px;">
-      <h3 class="modal-title">✏️ Edit Order Entry</h3>
+      <h3 class="modal-title">✏️ Edit Master Carton Entry</h3>
       <div class="edit-form">
-        <div class="field-group"><label>Date</label><input type="date" id="edBatchDate"></div>
-        <div class="field-group"><label>Item Name</label><input type="text" id="edItemName"></div>
         <div class="field-group"><label>Order No</label><input type="text" id="edOrderNo"></div>
-        <div class="field-group"><label>Order Qty</label><input type="number" id="edOrderQty" min="1"></div>
+        <div class="field-group"><label>Order Qty</label><input type="number" id="edOrderQty"></div>
         <div class="field-group"><label>Packing Type</label><input type="text" id="edPackingType"></div>
+        <div class="field-group"><label>S.T.D.</label><input type="text" id="edStd"></div>
         <div class="field-group"><label>Gross Weight</label><input type="text" id="edGrossWeight"></div>
         <div class="field-group"><label>Batch Code</label><input type="text" id="edBatchCode"></div>
-        <div class="field-group"><label>Ctns per Pallet</label><input type="number" id="edCtnPerPallet" min="1"></div>
+        <div class="field-group"><label>Master Carton Quantity</label><input type="number" id="edMasterQty"></div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditBatch()">Save</button>
           <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditBatchModal()">Cancel</button>
@@ -674,18 +612,9 @@
     <div class="modal-box" style="max-width:360px;">
       <h3 class="modal-title">✏️ Edit Running Number Entry</h3>
       <div class="edit-form">
-        <div class="field-group"><label>Date</label><input type="date" id="edRunDate"></div>
-        <div class="field-group">
-          <label>Shift</label>
-          <select id="edTlShift">
-            <option value="6-2">6-2</option>
-            <option value="2-10">2-10</option>
-            <option value="10-6">10-6</option>
-          </select>
-        </div>
         <div class="field-group"><label>Team Leader Name</label><input type="text" id="edTlName"></div>
-        <div class="field-group"><label>Running No From</label><input type="number" id="edTlFrom" min="1"></div>
-        <div class="field-group"><label>Running No To</label><input type="number" id="edTlTo" min="1"></div>
+        <div class="field-group"><label>Running No From (සිට)</label><input type="number" id="edTlFrom" min="1"></div>
+        <div class="field-group"><label>Running No To (දක්වා)</label><input type="number" id="edTlTo" min="1"></div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button class="btn btn-primary" style="flex:1; justify-content:center; padding:8px;" onclick="saveEditRun()">Save</button>
           <button class="btn" style="flex:1; justify-content:center; padding:8px;" onclick="closeEditRunModal()">Cancel</button>
@@ -695,506 +624,54 @@
   </div>
 
   <script>
-    (function setupEmbeddedAppIcon() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#1a66cc"/>
-            <stop offset="100%" stop-color="#0d3b7a"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="110" fill="url(#bg)"/>
-        <rect x="96" y="368" width="320" height="20" rx="4" fill="#d97706"/>
-        <rect x="110" y="388" width="36" height="28" rx="3" fill="#92400e"/>
-        <rect x="238" y="388" width="36" height="28" rx="3" fill="#92400e"/>
-        <rect x="366" y="388" width="36" height="28" rx="3" fill="#92400e"/>
-        <rect x="96" y="416" width="320" height="16" rx="4" fill="#b45309"/>
-        <rect x="106" y="274" width="96" height="90" rx="6" fill="#f59e0b" stroke="#78350f" stroke-width="4"/>
-        <rect x="144" y="274" width="20" height="26" fill="#fef3c7"/>
-        <rect x="208" y="274" width="96" height="90" rx="6" fill="#fbbf24" stroke="#78350f" stroke-width="4"/>
-        <rect x="246" y="274" width="20" height="26" fill="#fef3c7"/>
-        <rect x="310" y="274" width="96" height="90" rx="6" fill="#f59e0b" stroke="#78350f" stroke-width="4"/>
-        <rect x="348" y="274" width="20" height="26" fill="#fef3c7"/>
-        <rect x="128" y="178" width="124" height="92" rx="6" fill="#fbbf24" stroke="#78350f" stroke-width="4"/>
-        <rect x="180" y="178" width="20" height="26" fill="#fef3c7"/>
-        <rect x="142" y="220" width="48" height="26" rx="4" fill="#ffffff"/>
-        <text x="166" y="239" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">GW</text>
-        <rect x="258" y="178" width="124" height="92" rx="6" fill="#f59e0b" stroke="#78350f" stroke-width="4"/>
-        <rect x="310" y="178" width="20" height="26" fill="#fef3c7"/>
-        <circle cx="380" cy="132" r="68" fill="#16a34a" stroke="#ffffff" stroke-width="8"/>
-        <path d="M348 164 C348 122, 376 92, 414 92 C414 130, 386 164, 348 164 Z" fill="#ffffff"/>
-        <path d="M348 164 L394 114" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
-      </svg>`;
-      const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-      document.getElementById('appleIcon').href = svgUrl;
-
-      const img = new Image();
-      img.onload = function () {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, 512, 512);
-          const pngUrl = canvas.toDataURL('image/png');
-
-          const iconEl = document.getElementById('appIcon');
-          iconEl.type = 'image/png';
-          iconEl.href = pngUrl;
-          document.getElementById('appleIcon').href = pngUrl;
-
-          const manifest = {
-            name: 'Gross Weight Monitoring Report',
-            short_name: 'Gross Weight',
-            start_url: '.',
-            display: 'standalone',
-            background_color: '#f1f5f9',
-            theme_color: '#1a66cc',
-            icons: [{ src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
-          };
-          document.getElementById('appManifest').href =
-            'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-        } catch (e) {}
-      };
-      img.src = svgUrl;
-    })();
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDQyMg4a4i4DuLDY8EnpAxOI-4y31MKV_4",
-      authDomain: "gross-sheet.firebaseapp.com",
-      databaseURL: "https://gross-sheet-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "gross-sheet",
-      storageBucket: "gross-sheet.firebasestorage.app",
-      messagingSenderId: "425766936082",
-      appId: "1:425766936082:web:faaaf6098b6d3a670582cb"
-    };
-    const DB_URL = firebaseConfig.databaseURL.replace(/\/$/, '');
-
-    const LOCAL_PREFS_KEY = 'heritage_gross_prefs_v5';
-    const LOCAL_DATA_KEY = 'heritage_gross_data_v5';
+    const STORAGE_KEY = 'heritage_gross_monitoring_v3';
     const EDIT_PIN = '2580';
 
-    const LOCAL_QUEUE_KEY = 'heritage_gross_queue_v5';
-    const SDK_VERSIONS = ['13.4.0', '10.14.1'];
-
-    let db = null;
-    let isFirebaseEnabled = false;
-    let wsConnected = false;
-    let restConnected = false;
-    let permissionDenied = false;
-    let listenerActive = false;
-    let infoListenerAttached = false;
-    let flushing = false;
-    let firstRemoteApplied = false;
-    let lastRestError = '';
-    let lastRestHash = '';
-    let pendingOps = [];
-    try { pendingOps = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || '[]') || []; } catch (e) { pendingOps = []; }
     let isUnlocked = false;
     let pinBuffer = '';
     let pendingAction = null;
-    let editBatchId = null;
-    let editRunId = null;
+    let editBatchIndex = null;
+    let editRunIndex = null;
     let selectedBatchId = null;
     let currentMainTab = 'sheets';
-    let searchQuery = '';
 
-    let prefs = {
+    let state = {
       date: new Date().toISOString().split('T')[0],
       shift: '6-2',
-      activePageId: 'page_1'
+      activePage: 0,
+      pages: [
+        { name: 'Gross Sheet 1', batches: [], runs: [] },
+        { name: 'Gross Sheet 2', batches: [], runs: [] },
+        { name: 'Gross Sheet 3', batches: [], runs: [] }
+      ]
     };
 
-    let dbData = {
-      pages: {
-        page_1: { id: 'page_1', name: 'Gross Sheet 1', createdAt: 1, batches: {}, runs: {} },
-        page_2: { id: 'page_2', name: 'Gross Sheet 2', createdAt: 2, batches: {}, runs: {} },
-        page_3: { id: 'page_3', name: 'Gross Sheet 3', createdAt: 3, batches: {}, runs: {} }
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          state.pages.forEach(p => {
+            if (!Array.isArray(p.batches)) p.batches = [];
+            if (!Array.isArray(p.runs)) p.runs = [];
+          });
+        } catch (e) {}
       }
-    };
-
-    function initApp() {
-      const savedPrefs = localStorage.getItem(LOCAL_PREFS_KEY);
-      if (savedPrefs) {
-        try { prefs = { ...prefs, ...JSON.parse(savedPrefs) }; } catch (e) {}
-      }
-      document.getElementById('dateInput').value = prefs.date;
-      document.getElementById('batchDate').value = todayLocal();
-      document.getElementById('runDate').value = todayLocal();
+      document.getElementById('dateInput').value = state.date;
       updateShiftButtons();
       updateLockButton();
-
-      const savedData = localStorage.getItem(LOCAL_DATA_KEY);
-      if (savedData) {
-        try {
-          const parsed = JSON.parse(savedData);
-          if (parsed && parsed.pages) dbData = parsed;
-        } catch (e) {}
-      }
-
-      render();
-
-      startSync();
-      setInterval(() => {
-        if (!wsConnected || permissionDenied || !listenerActive) syncViaRest();
-        if (pendingOps.length > 0) flushPending();
-      }, 4500);
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') forceReconnect();
-      });
-      window.addEventListener('pageshow', () => forceReconnect());
-      window.addEventListener('focus', () => { if (!wsConnected || permissionDenied) forceReconnect(); });
-      window.addEventListener('online', () => forceReconnect());
-      window.addEventListener('offline', () => { restConnected = false; updateSyncBadge(); });
-    }
-
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const el = document.createElement('script');
-        const timer = setTimeout(() => { el.remove(); reject(new Error('timeout')); }, 10000);
-        el.src = src;
-        el.onload = () => { clearTimeout(timer); resolve(); };
-        el.onerror = () => { clearTimeout(timer); el.remove(); reject(new Error('load failed')); };
-        document.head.appendChild(el);
-      });
-    }
-
-    async function loadFirebaseSDK() {
-      for (const v of SDK_VERSIONS) {
-        try {
-          await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
-          await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-database-compat.js`);
-          if (typeof firebase !== 'undefined' && typeof firebase.database === 'function') return true;
-        } catch (e) { /* try next version */ }
-      }
-      return false;
-    }
-
-    async function startSync() {
-      syncViaRest();
-      flushPending();
-      const ok = await loadFirebaseSDK();
-      if (!ok) { updateSyncBadge(); return; }   // REST sync keeps working without the SDK
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        isFirebaseEnabled = true;
-        setupFirebaseListeners();
-      } catch (err) {
-        lastRestError = err.message || 'SDK Error';
-        updateSyncBadge();
-      }
-    }
-
-    function applyRemote(val) {
-      // Never overwrite local edits that have not been uploaded yet
-      if (pendingOps.length > 0 || flushing) return;
-      const h = JSON.stringify(val);
-      if (h === lastRestHash) return;
-      if (!firstRemoteApplied) {
-        firstRemoteApplied = true;
-        const localStr = JSON.stringify(dbData.pages);
-        if (localStr !== h) {
-          try { localStorage.setItem(LOCAL_DATA_KEY + '_before_cloud', JSON.stringify(dbData)); } catch (e) {}
-        }
-      }
-      lastRestHash = h;
-      dbData.pages = val;
-      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
       render();
     }
 
-    function attachDataListener() {
-      if (!db) return;
-      try { db.ref('grossApp/pages').off('value'); } catch (e) {}
-      listenerActive = true;
-      db.ref('grossApp/pages').on('value', (snapshot) => {
-        permissionDenied = false;
-        lastRestError = '';
-        const val = snapshot.val();
-        if (!val) {
-          queueOp('set', 'pages', dbData.pages);
-          flushPending();
-        } else {
-          applyRemote(val);
-        }
-        updateSyncBadge();
-      }, (error) => {
-        listenerActive = false;
-        const code = (error && (error.code || error.message)) || 'Error';
-        if (String(code).toUpperCase().includes('PERMISSION')) {
-          permissionDenied = true;
-          lastRestError = 'Rules Locked';
-        } else {
-          lastRestError = code;
-        }
-        updateSyncBadge();
-      });
+    function saveState() {
+      state.date = document.getElementById('dateInput').value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function setupFirebaseListeners() {
-      if (!infoListenerAttached) {
-        infoListenerAttached = true;
-        db.ref('.info/connected').on('value', (snap) => {
-          wsConnected = (snap.val() === true);
-          updateSyncBadge();
-        });
-      }
-      attachDataListener();
-    }
+    document.getElementById('dateInput').addEventListener('change', saveState);
 
-    async function syncViaRest() {
-      if (!navigator.onLine) {
-        restConnected = false;
-        lastRestError = 'No Internet';
-        updateSyncBadge();
-        return;
-      }
-      try {
-        const res = await fetch(`${DB_URL}/grossApp/pages.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.status === 401 || res.status === 403) {
-          restConnected = false;
-          permissionDenied = true;
-          lastRestError = 'Rules Locked';
-          updateSyncBadge();
-          return;
-        }
-        if (!res.ok) {
-          restConnected = false;
-          lastRestError = 'HTTP ' + res.status;
-          updateSyncBadge();
-          return;
-        }
-
-        const val = await res.json();
-        restConnected = true;
-        permissionDenied = false;
-        lastRestError = '';
-        updateSyncBadge();
-        if (db && !listenerActive) attachDataListener();
-
-        if (!val) {
-          queueOp('set', 'pages', dbData.pages);
-          flushPending();
-        } else {
-          applyRemote(val);
-        }
-      } catch (e) {
-        restConnected = false;
-        lastRestError = e.message || 'Network Error';
-        updateSyncBadge();
-      }
-    }
-
-    function forceReconnect() {
-      setSyncBadge('local', '🟡 Connecting...');
-      if (db) {
-        try {
-          db.goOffline();
-          setTimeout(() => { try { db.goOnline(); } catch (e) {} }, 150);
-        } catch (e) {}
-        if (!listenerActive || permissionDenied) attachDataListener();
-      }
-      syncViaRest();
-      flushPending();
-    }
-
-    function updateSyncBadge() {
-      const pend = pendingOps.length > 0 ? ` ⏳${pendingOps.length}` : '';
-      if (permissionDenied) {
-        setSyncBadge('off', '🔴 Firebase Rules Locked (Tap)');
-      } else if (wsConnected && listenerActive) {
-        setSyncBadge('live', '🟢 ☁️ Live Sync' + pend);
-      } else if (restConnected) {
-        setSyncBadge('live', '🟢 ☁️ Auto Sync' + pend);
-      } else if (!navigator.onLine) {
-        setSyncBadge('off', '🔴 No Internet (Tap)' + pend);
-      } else {
-        setSyncBadge('off', `🔴 ${lastRestError || 'Offline'} (Tap)` + pend);
-      }
-    }
-
-    function setSyncBadge(type, text) {
-      const badge = document.getElementById('syncBadge');
-      badge.textContent = text;
-      badge.className = 'sync-badge ' + (
-        type === 'live' ? 'sync-live' : type === 'off' ? 'sync-off' : 'sync-local'
-      );
-    }
-
-    function savePrefs() {
-      prefs.date = document.getElementById('dateInput').value;
-      localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(prefs));
-    }
-
-    document.getElementById('dateInput').addEventListener('change', savePrefs);
-
-    function commitLocalOnly() {
-      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(dbData));
-      render();
-    }
-
-    function queueOp(op, path, value) {
-      // A newer write to the same path replaces an older queued one
-      pendingOps = pendingOps.filter(o => o.path !== path);
-      pendingOps.push(op === 'remove' ? { op, path } : { op, path, value });
-      try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(pendingOps)); } catch (e) {}
-      updateSyncBadge();
-    }
-
-    async function flushPending() {
-      if (flushing || pendingOps.length === 0) return;
-      if (!navigator.onLine) return;
-      flushing = true;
-      try {
-        while (pendingOps.length > 0) {
-          const o = pendingOps[0];
-          const url = `${DB_URL}/grossApp/${o.path}.json`;
-          const res = await fetch(url, o.op === 'remove'
-            ? { method: 'DELETE' }
-            : { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o.value) });
-          if (!res.ok) {
-            if (res.status === 401 || res.status === 403) { permissionDenied = true; lastRestError = 'Rules Locked'; }
-            else { lastRestError = 'HTTP ' + res.status; }
-            break;
-          }
-          pendingOps.shift();
-          try { localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(pendingOps)); } catch (e) {}
-          restConnected = true;
-          permissionDenied = false;
-          lastRestError = '';
-        }
-      } catch (e) {
-        lastRestError = e.message || 'Network Error';
-      } finally {
-        flushing = false;
-        updateSyncBadge();
-        if (pendingOps.length === 0) { lastRestHash = ''; syncViaRest(); }
-      }
-    }
-
-    function dbSet(path, value) {
-      const parts = path.split('/');
-      let target = dbData;
-      for (let i = 0; i < parts.length - 1; i++) {
-        if (!target[parts[i]]) target[parts[i]] = {};
-        target = target[parts[i]];
-      }
-      target[parts[parts.length - 1]] = value;
-      commitLocalOnly();
-      queueOp('set', path, value);
-      flushPending();
-    }
-
-    function dbRemove(path) {
-      const parts = path.split('/');
-      let target = dbData;
-      for (let i = 0; i < parts.length - 1; i++) {
-        if (!target[parts[i]]) break;
-        target = target[parts[i]];
-      }
-      if (target && parts[parts.length - 1] in target) {
-        delete target[parts[parts.length - 1]];
-      }
-      commitLocalOnly();
-      queueOp('remove', path);
-      flushPending();
-    }
-
-    function getPagesList() {
-      return Object.values(dbData.pages || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    }
-    function getBatchesList(page) {
-      return Object.values((page && page.batches) || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    }
-    function getRunsList(page) {
-      return Object.values((page && page.runs) || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    }
-    function todayLocal() {
-      const d = new Date();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${d.getFullYear()}-${m}-${day}`;
-    }
-    function fmtNum2(v) {
-      return (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
-    }
-    function palletCount(qty, per) {
-      per = Number(per);
-      if (!per || per <= 0) return null;
-      return qty / per;
-    }
-    function fmtPallets(qty, per) {
-      const v = palletCount(qty, per);
-      if (v === null) return '-';
-      return (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
-    }
-    function palletBreakdown(qty, per) {
-      per = Number(per);
-      if (!per || per <= 0) return '';
-      const full = Math.floor(qty / per);
-      const rem = qty - full * per;
-      return rem > 0 ? `${full} full + ${rem} ctns` : `${full} full`;
-    }
-    function entryDate(o) {
-      if (o && o.date) return o.date;
-      if (o && o.createdAt && o.createdAt > 1000) {
-        const d = new Date(o.createdAt);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-      return '-';
-    }
-
-    function getActivePage() {
-      const list = getPagesList();
-      if (list.length === 0) return null;
-      let found = list.find(p => p.id === prefs.activePageId);
-      if (!found) {
-        found = list[0];
-        prefs.activePageId = found.id;
-        savePrefs();
-      }
-      return found;
-    }
-
-    /* Search helper: matches Item Name, Sheet Name, Order No, or Batch Code */
-    function pageMatchesSearch(page, q) {
-      if (!q) return false;
-      const needle = q.toLowerCase();
-      if ((page.name || '').toLowerCase().includes(needle)) return true;
-      return getBatchesList(page).some(b =>
-        (b.itemName || '').toLowerCase().includes(needle) ||
-        (b.orderNo || '').toLowerCase().includes(needle) ||
-        (b.batchCode || '').toLowerCase().includes(needle)
-      );
-    }
-
-    function onSearchInput() {
-      searchQuery = document.getElementById('sheetSearchInput').value.trim();
-      if (searchQuery) {
-        const pages = getPagesList();
-        const current = getActivePage();
-        const matches = pages.filter(p => pageMatchesSearch(p, searchQuery));
-        if (matches.length > 0 && (!current || !pageMatchesSearch(current, searchQuery))) {
-          prefs.activePageId = matches[0].id;
-          selectedBatchId = null;
-          savePrefs();
-        }
-      }
-      render();
-    }
-
-    function onTopSheetSelect() {
-      const id = document.getElementById('topSheetSelect').value;
-      if (id) switchPage(id);
-    }
-
-    function onSelectSheetChange() {
-      const sheetId = document.getElementById('tlSheetSelect').value;
-      if (sheetId) switchPage(sheetId);
-    }
-
+    /* PIN Lock System (2580) */
     function requirePin(callback) {
       if (isUnlocked) { callback(); return; }
       pendingAction = callback;
@@ -1260,233 +737,214 @@
     }
 
     function setShift(shift) {
-      prefs.shift = shift;
+      state.shift = shift;
       updateShiftButtons();
-      savePrefs();
+      saveState();
     }
 
     function updateShiftButtons() {
       document.querySelectorAll('.shift-btn').forEach(b => {
-        b.classList.toggle('btn-active', b.textContent === prefs.shift);
+        b.classList.toggle('btn-active', b.textContent === state.shift);
       });
     }
 
-    /* Step 1: Add Order Details (Item Name first, auto-renames Gross Sheet to Item Name) */
+    /* Step 1: Add Master Carton Batch */
     function addBatch() {
-      requirePin(() => {
-        const itemName = document.getElementById('itemName').value.trim();
-        const orderNo = document.getElementById('orderNo').value.trim();
-        const orderQty = parseInt(document.getElementById('orderQty').value);
-        const packingType = document.getElementById('packingType').value.trim();
-        const grossWeight = document.getElementById('grossWeight').value.trim();
-        const batchCode = document.getElementById('batchCode').value.trim();
-        const batchDate = document.getElementById('batchDate').value || todayLocal();
-        const ctnPerPallet = parseInt(document.getElementById('ctnPerPallet').value) || 0;
+      const orderNo = document.getElementById('orderNo').value.trim();
+      const orderQty = parseInt(document.getElementById('orderQty').value) || 0;
+      const packingType = document.getElementById('packingType').value.trim();
+      const stdVal = document.getElementById('stdVal').value.trim();
+      const grossWeight = document.getElementById('grossWeight').value.trim();
+      const batchCode = document.getElementById('batchCode').value.trim();
+      const masterQty = parseInt(document.getElementById('masterQty').value);
 
-        if (!itemName || !orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !grossWeight || !batchCode) {
-          alert('Please fill Item Name, Order No, Order Qty, Packing Type, Gross Weight, and Batch Code.');
-          return;
-        }
+      if (!orderNo || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode || isNaN(masterQty) || masterQty <= 0) {
+        alert('කරුණාකර Order No, Order Qty, Packing Type, S.T.D., Gross Weight, Batch Code සහ Master Carton Quantity නිවැරදිව ඇතුළත් කරන්න.');
+        return;
+      }
 
-        const now = Date.now();
-        const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const newId = 'b_' + now + '_' + Math.floor(Math.random() * 1000);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const newId = 'b_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 
-        // Every order gets its OWN Gross Sheet.
-        // An existing sheet is reused only if it is still completely empty.
-        const isEmptyPage = (pg) => pg && getBatchesList(pg).length === 0 && getRunsList(pg).length === 0;
-        let page = getActivePage();
-        if (!isEmptyPage(page)) {
-          page = getPagesList().find(isEmptyPage) || null;
-        }
-        if (!page) {
-          const pageId = 'page_' + now + '_' + Math.floor(Math.random() * 1000);
-          dbSet(`pages/${pageId}`, { id: pageId, name: itemName, createdAt: now, batches: {}, runs: {} });
-          page = dbData.pages[pageId];
-        }
-        prefs.activePageId = page.id;
-        savePrefs();
-
-        selectedBatchId = newId;
-        // Set Gross Sheet name to Item Name automatically
-        dbSet(`pages/${page.id}/name`, itemName);
-        dbSet(`pages/${page.id}/batches/${newId}`, {
-          id: newId,
-          createdAt: now,
-          date: batchDate,
-          time: timeStr,
-          itemName,
-          orderNo,
-          orderQty,
-          packingType,
-          grossWeight,
-          batchCode,
-          ctnPerPallet
-        });
-        autoFillFrom(true);
-        showMsg('Order Added to its own Gross Sheet!');
+      state.pages[state.activePage].batches.push({
+        id: newId,
+        time: timeStr,
+        orderNo,
+        orderQty,
+        packingType,
+        stdVal,
+        grossWeight,
+        batchCode,
+        masterQty
       });
+
+      selectedBatchId = newId;
+      document.getElementById('masterQty').value = '';
+      saveState();
+      render();
+      showMsg('Master Carton Qty Added!');
     }
 
     function selectBatch(batchId) {
       selectedBatchId = batchId;
       render();
-      autoFillFrom(true);
+    }
+
+    function onSelectBatchChange() {
+      selectedBatchId = document.getElementById('tlBatchSelect').value;
+      updateRunPreview();
+      renderBatchHighlights();
     }
 
     function updateRunPreview() {
       const fromVal = parseInt(document.getElementById('tlFrom').value);
       const toVal = parseInt(document.getElementById('tlTo').value);
-      const page = getActivePage();
-      const batches = getBatchesList(page);
-      const batch = batches.find(b => b.id === selectedBatchId) || batches[batches.length - 1];
+      const page = state.pages[state.activePage];
+      const batch = page.batches.find(b => b.id === selectedBatchId);
 
       let count = 0;
       if (!isNaN(fromVal) && !isNaN(toVal) && toVal >= fromVal && fromVal >= 1) {
         count = toVal - fromVal + 1;
       }
-      const pct = (batch && batch.orderQty > 0) ? ((count / batch.orderQty) * 100).toFixed(1) : '0.0';
-      const plt = (batch && batch.ctnPerPallet) ? ` | ${fmtPallets(count, batch.ctnPerPallet)} Plt` : '';
-      document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)${plt}`;
+      const pct = (batch && batch.masterQty > 0) ? ((count / batch.masterQty) * 100).toFixed(1) : '0.0';
+      document.getElementById('tlPreview').textContent = `${count} Ctns (${pct}%)`;
     }
 
     /* Step 2: Add Team Leader Running Number Range */
     function addRunningLog() {
-      requirePin(() => {
-        const sheetId = document.getElementById('tlSheetSelect').value || prefs.activePageId;
-        const page = dbData.pages && dbData.pages[sheetId];
-        if (!page) { alert('Please select a Gross Sheet.'); return; }
+      const page = state.pages[state.activePage];
+      if (page.batches.length === 0) {
+        alert('පළමුව පියවර 1 හරහා Master Carton Quantity එක Gross Sheet එකට ඇතුළත් කරන්න.');
+        return;
+      }
 
-        const batches = getBatchesList(page);
-        if (batches.length === 0) {
-          alert(`"${page.name}" has no Order Details yet. Please add Order Details in Step 1 first.`);
+      const batchId = document.getElementById('tlBatchSelect').value;
+      const batch = page.batches.find(b => b.id === batchId);
+      if (!batch) {
+        alert('කරුණාකර Order / Batch එක තෝරන්න.');
+        return;
+      }
+
+      const tlName = document.getElementById('tlName').value.trim();
+      const fromNo = parseInt(document.getElementById('tlFrom').value);
+      const toNo = parseInt(document.getElementById('tlTo').value);
+
+      if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
+        alert('කරුණාකර Team Leader Name සහ නිවැරදි Running Number පරාසය (සිට - දක්වා) ඇතුළත් කරන්න.');
+        return;
+      }
+
+      const qty = toNo - fromNo + 1;
+
+      // Check overlapping running numbers on the same batch
+      const hasOverlap = page.runs.some(r =>
+        r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
+      );
+      if (hasOverlap) {
+        if (!confirm(`අවවාදයයි: ${fromNo} සිට ${toNo} දක්වා පරාසය දැනටමත් ඇතුළත් කළ Running Numbers සමඟ ගැටේ! එහෙත් ඇතුළත් කරන්නද?`)) {
           return;
         }
+      }
 
-        const batch = batches.find(b => b.id === selectedBatchId) || batches[batches.length - 1];
-        const batchId = batch.id;
+      const currentGrossed = page.runs
+        .filter(r => r.batchId === batchId)
+        .reduce((s, r) => s + r.qty, 0);
 
-        const tlName = document.getElementById('tlName').value.trim();
-        const fromNo = parseInt(document.getElementById('tlFrom').value);
-        const toNo = parseInt(document.getElementById('tlTo').value);
-        const runDate = document.getElementById('runDate').value || todayLocal();
-
-        if (!tlName || isNaN(fromNo) || isNaN(toNo) || fromNo < 1 || toNo < fromNo) {
-          alert('Please enter Team Leader Name and a valid Running Number range (From - To).');
+      if (currentGrossed + qty > batch.masterQty) {
+        if (!confirm(`මෙය ඇතුළත් කළහොත් මුළු Gross කළ ගණන (${currentGrossed + qty}) Master Carton Quantity (${batch.masterQty}) ඉක්මවයි. දිගටම කරන්නද?`)) {
           return;
         }
+      }
 
-        const qty = toNo - fromNo + 1;
-        const runs = getRunsList(page);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-        const hasOverlap = runs.some(r =>
-          r.batchId === batchId && !(toNo < r.fromNo || fromNo > r.toNo)
-        );
-        if (hasOverlap) {
-          if (!confirm(`Warning: Running numbers ${fromNo} - ${toNo} overlap with an existing entry! Add anyway?`)) return;
-        }
-
-        const currentGrossed = runs.filter(r => r.batchId === batchId).reduce((s, r) => s + r.qty, 0);
-        if (currentGrossed + qty > batch.orderQty) {
-          if (!confirm(`Total grossed (${currentGrossed + qty}) exceeds Order Qty (${batch.orderQty}). Continue?`)) return;
-        }
-
-        const now = Date.now();
-        const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const runId = 'r_' + now + '_' + Math.floor(Math.random() * 1000);
-
-        document.getElementById('tlFrom').value = toNo + 1;
-        lastAutoFrom = String(toNo + 1);
-        document.getElementById('tlTo').value = '';
-
-        dbSet(`pages/${page.id}/runs/${runId}`, {
-          id: runId,
-          createdAt: now,
-          batchId,
-          date: runDate,
-          time: timeStr,
-          shift: prefs.shift,
-          tlName,
-          fromNo,
-          toNo,
-          qty
-        });
-        showMsg(`Added ${qty} Ctns (Shift ${prefs.shift})!`);
+      page.runs.push({
+        batchId,
+        time: timeStr,
+        tlName,
+        fromNo,
+        toNo,
+        qty
       });
+
+      document.getElementById('tlFrom').value = toNo + 1;
+      document.getElementById('tlTo').value = '';
+      saveState();
+      render();
+      showMsg(`Added ${qty} Ctns!`);
     }
 
-    function openEditBatch(bId) {
+    /* Edit / Delete Master Batch (PIN 2580) */
+    function openEditBatch(index) {
       requirePin(() => {
-        const page = getActivePage();
-        const b = page && page.batches && page.batches[bId];
-        if (!b) return;
-        editBatchId = bId;
-        document.getElementById('edBatchDate').value = entryDate(b) !== '-' ? entryDate(b) : todayLocal();
-        document.getElementById('edItemName').value = b.itemName || page.name || '';
+        editBatchIndex = index;
+        const b = state.pages[state.activePage].batches[index];
         document.getElementById('edOrderNo').value = b.orderNo;
         document.getElementById('edOrderQty').value = b.orderQty;
         document.getElementById('edPackingType').value = b.packingType;
+        document.getElementById('edStd').value = b.stdVal;
         document.getElementById('edGrossWeight').value = b.grossWeight;
         document.getElementById('edBatchCode').value = b.batchCode;
-        document.getElementById('edCtnPerPallet').value = b.ctnPerPallet || '';
+        document.getElementById('edMasterQty').value = b.masterQty;
         document.getElementById('editBatchModal').classList.add('show');
       });
     }
 
     function saveEditBatch() {
-      const page = getActivePage();
-      const b = page && page.batches && page.batches[editBatchId];
-      if (!b) return;
-
-      const itemName = document.getElementById('edItemName').value.trim();
+      const b = state.pages[state.activePage].batches[editBatchIndex];
       const orderNo = document.getElementById('edOrderNo').value.trim();
-      const orderQty = parseInt(document.getElementById('edOrderQty').value);
+      const orderQty = parseInt(document.getElementById('edOrderQty').value) || 0;
       const packingType = document.getElementById('edPackingType').value.trim();
+      const stdVal = document.getElementById('edStd').value.trim();
       const grossWeight = document.getElementById('edGrossWeight').value.trim();
       const batchCode = document.getElementById('edBatchCode').value.trim();
-      const date = document.getElementById('edBatchDate').value || entryDate(b);
-      const ctnPerPallet = parseInt(document.getElementById('edCtnPerPallet').value) || 0;
+      const masterQty = parseInt(document.getElementById('edMasterQty').value);
 
-      if (!itemName || !orderNo || isNaN(orderQty) || orderQty <= 0 || !packingType || !grossWeight || !batchCode) {
+      if (!orderNo || orderQty <= 0 || !packingType || !stdVal || !grossWeight || !batchCode || isNaN(masterQty) || masterQty <= 0) {
         alert('All fields must be filled validly.');
         return;
       }
 
-      const updated = { ...b, date, itemName, orderNo, orderQty, packingType, grossWeight, batchCode, ctnPerPallet };
+      b.orderNo = orderNo;
+      b.orderQty = orderQty;
+      b.packingType = packingType;
+      b.stdVal = stdVal;
+      b.grossWeight = grossWeight;
+      b.batchCode = batchCode;
+      b.masterQty = masterQty;
+
       closeEditBatchModal();
-      dbSet(`pages/${page.id}/name`, itemName);
-      dbSet(`pages/${page.id}/batches/${b.id}`, updated);
+      saveState();
+      render();
       showMsg('Updated!');
     }
 
     function closeEditBatchModal() {
       document.getElementById('editBatchModal').classList.remove('show');
-      editBatchId = null;
+      editBatchIndex = null;
     }
 
-    function deleteBatch(bId) {
+    function deleteBatch(index) {
       requirePin(() => {
-        const page = getActivePage();
-        const b = page && page.batches && page.batches[bId];
-        if (!b) return;
-        if (confirm(`Delete ${b.itemName || b.orderNo} (${b.orderNo}) and its running logs?`)) {
-          getRunsList(page).forEach(r => {
-            if (r.batchId === bId) dbRemove(`pages/${page.id}/runs/${r.id}`);
-          });
-          dbRemove(`pages/${page.id}/batches/${bId}`);
-          if (selectedBatchId === bId) selectedBatchId = null;
+        const page = state.pages[state.activePage];
+        const b = page.batches[index];
+        if (confirm(`Delete Order ${b.orderNo} (Batch ${b.batchCode}) and its running logs?`)) {
+          page.runs = page.runs.filter(r => r.batchId !== b.id);
+          page.batches.splice(index, 1);
+          if (selectedBatchId === b.id) selectedBatchId = null;
+          saveState();
+          render();
         }
       });
     }
 
-    function openEditRun(rId) {
+    /* Edit / Delete Running Log (PIN 2580) */
+    function openEditRun(index) {
       requirePin(() => {
-        const page = getActivePage();
-        const r = page && page.runs && page.runs[rId];
-        if (!r) return;
-        editRunId = rId;
-        document.getElementById('edRunDate').value = entryDate(r) !== '-' ? entryDate(r) : todayLocal();
-        document.getElementById('edTlShift').value = r.shift || prefs.shift;
+        editRunIndex = index;
+        const r = state.pages[state.activePage].runs[index];
         document.getElementById('edTlName').value = r.tlName;
         document.getElementById('edTlFrom').value = r.fromNo;
         document.getElementById('edTlTo').value = r.toNo;
@@ -1495,12 +953,7 @@
     }
 
     function saveEditRun() {
-      const page = getActivePage();
-      const r = page && page.runs && page.runs[editRunId];
-      if (!r) return;
-
-      const shift = document.getElementById('edTlShift').value;
-      const date = document.getElementById('edRunDate').value || entryDate(r);
+      const r = state.pages[state.activePage].runs[editRunIndex];
       const tlName = document.getElementById('edTlName').value.trim();
       const fromNo = parseInt(document.getElementById('edTlFrom').value);
       const toNo = parseInt(document.getElementById('edTlTo').value);
@@ -1510,94 +963,89 @@
         return;
       }
 
-      const updated = { ...r, date, shift, tlName, fromNo, toNo, qty: toNo - fromNo + 1 };
+      r.tlName = tlName;
+      r.fromNo = fromNo;
+      r.toNo = toNo;
+      r.qty = toNo - fromNo + 1;
+
       closeEditRunModal();
-      dbSet(`pages/${page.id}/runs/${r.id}`, updated);
+      saveState();
+      render();
       showMsg('Running Entry Updated!');
     }
 
     function closeEditRunModal() {
       document.getElementById('editRunModal').classList.remove('show');
-      editRunId = null;
+      editRunIndex = null;
     }
 
-    function deleteRun(rId) {
+    function deleteRun(index) {
       requirePin(() => {
-        const page = getActivePage();
         if (confirm('Delete this running number entry?')) {
-          dbRemove(`pages/${page.id}/runs/${rId}`);
+          state.pages[state.activePage].runs.splice(index, 1);
+          saveState();
+          render();
         }
       });
     }
 
-    function switchPage(pageId) {
-      prefs.activePageId = pageId;
+    /* Pages */
+    function switchPage(idx) {
+      state.activePage = idx;
       selectedBatchId = null;
-      savePrefs();
+      saveState();
       render();
-      autoFillFrom(true);
     }
 
     function addPage() {
-      requirePin(() => {
-        const pages = getPagesList();
-        const name = prompt('Enter New Gross Sheet Name (or Item Name):', 'Gross Sheet ' + (pages.length + 1));
-        if (name && name.trim()) {
-          const now = Date.now();
-          const pageId = 'page_' + now;
-          prefs.activePageId = pageId;
-          selectedBatchId = null;
-          savePrefs();
-          dbSet(`pages/${pageId}`, {
-            id: pageId,
-            name: name.trim(),
-            createdAt: now,
-            batches: {},
-            runs: {}
-          });
-        }
-      });
+      const name = prompt('Enter New Gross Sheet Name:', 'Gross Sheet ' + (state.pages.length + 1));
+      if (name && name.trim()) {
+        state.pages.push({ name: name.trim(), batches: [], runs: [] });
+        state.activePage = state.pages.length - 1;
+        selectedBatchId = null;
+        saveState();
+        render();
+      }
     }
 
     function removePage() {
-      const pages = getPagesList();
-      if (pages.length <= 1) { alert('At least 1 Gross Sheet must remain.'); return; }
-      const page = getActivePage();
+      if (state.pages.length <= 1) {
+        alert('At least 1 Gross Sheet must remain.');
+        return;
+      }
       requirePin(() => {
-        if (confirm(`Remove "${page.name}"?`)) {
-          prefs.activePageId = pages.find(p => p.id !== page.id).id;
+        if (confirm(`Remove "${state.pages[state.activePage].name}"?`)) {
+          state.pages.splice(state.activePage, 1);
+          state.activePage = 0;
           selectedBatchId = null;
-          savePrefs();
-          dbRemove(`pages/${page.id}`);
+          saveState();
+          render();
         }
       });
     }
 
     function clearCurrentPage() {
-      const page = getActivePage();
       requirePin(() => {
-        if (confirm(`Clear all data in ${page.name}?`)) {
-          dbSet(`pages/${page.id}/batches`, {});
-          dbSet(`pages/${page.id}/runs`, {});
+        if (confirm(`Clear all data in ${state.pages[state.activePage].name}?`)) {
+          state.pages[state.activePage].batches = [];
+          state.pages[state.activePage].runs = [];
           selectedBatchId = null;
+          saveState();
+          render();
         }
       });
     }
 
     function renderBatchHighlights() {
-      const page = getActivePage();
-      const batches = getBatchesList(page);
-      const runs = getRunsList(page);
-      const batch = batches.find(b => b.id === selectedBatchId);
-
+      const page = state.pages[state.activePage];
+      const batch = page.batches.find(b => b.id === selectedBatchId);
       if (batch) {
-        const grossed = runs.filter(r => r.batchId === batch.id).reduce((s, r) => s + r.qty, 0);
-        const pct = batch.orderQty > 0 ? ((grossed / batch.orderQty) * 100).toFixed(1) : '0.0';
-        const iName = batch.itemName || page.name;
+        const grossed = page.runs.filter(r => r.batchId === batch.id).reduce((s, r) => s + r.qty, 0);
+        const pct = batch.masterQty > 0 ? ((grossed / batch.masterQty) * 100).toFixed(1) : '0.0';
         document.getElementById('selectedBatchProgress').textContent =
-          `${iName} | ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.orderQty} Ctns (${pct}%)`;
+          `Active: ${batch.orderNo} (${batch.batchCode}) — ${grossed} / ${batch.masterQty} Ctns (${pct}%)`;
       } else {
-        document.getElementById('selectedBatchProgress').textContent = `${page ? page.name : ''} — No Order added yet`;
+        document.getElementById('selectedBatchProgress').textContent = 'No Master Carton Batch selected';
       }
 
       document.querySelectorAll('#batchTableBody tr').forEach(tr => {
@@ -1605,171 +1053,80 @@
       });
     }
 
-    function formatSheetOptionText(p, isMatch) {
-      const pBatches = getBatchesList(p);
-      const latest = pBatches[pBatches.length - 1];
-      const prefix = isMatch ? '⭐ ' : '';
-      if (latest) {
-        return `${prefix}${p.name} — ${latest.orderNo} | Batch: ${latest.batchCode} (Qty: ${latest.orderQty})`;
-      }
-      return `${prefix}${p.name} (No Order yet)`;
-    }
-
-    /* Auto-fill the "From" running number with the next free number of the selected order */
-    let lastAutoFrom = '';
-    function getNextRunningNo() {
-      const sheetEl = document.getElementById('tlSheetSelect');
-      const sheetId = (sheetEl && sheetEl.value) || prefs.activePageId;
-      const page = dbData.pages && dbData.pages[sheetId];
-      if (!page) return null;
-      const batches = getBatchesList(page);
-      if (batches.length === 0) return null;
-      const batch = batches.find(b => b.id === selectedBatchId) || batches[batches.length - 1];
-      const maxTo = getRunsList(page)
-        .filter(r => r.batchId === batch.id)
-        .reduce((m, r) => Math.max(m, Number(r.toNo) || 0), 0);
-      return maxTo + 1;
-    }
-
-    function autoFillFrom(force) {
-      const fromEl = document.getElementById('tlFrom');
-      if (!fromEl) return;
-      const active = document.activeElement;
-      if (!force && (active === fromEl || active === document.getElementById('tlTo'))) return;
-      // Do not overwrite a number the user typed by hand (unless forced by a batch/sheet change)
-      if (!force && fromEl.value !== '' && fromEl.value !== lastAutoFrom) return;
-      const next = getNextRunningNo();
-      if (next === null) return;
-      fromEl.value = next;
-      lastAutoFrom = String(next);
-      if (force) document.getElementById('tlTo').value = '';
-      updateRunPreview();
-    }
-
     function render() {
-      renderCore();
-      autoFillFrom(false);
-    }
+      // Page Tabs
+      const tabsEl = document.getElementById('pageTabs');
+      tabsEl.innerHTML = '';
+      state.pages.forEach((p, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn ' + (i === state.activePage ? 'btn-active' : '');
+        btn.textContent = p.name;
+        btn.onclick = () => switchPage(i);
+        tabsEl.appendChild(btn);
+      });
 
-    function renderCore() {
-      const pages = getPagesList();
-      const page = getActivePage();
-      if (!page) return;
-
+      const page = state.pages[state.activePage];
       document.getElementById('activePageLabel').textContent = page.name;
 
-      // Sort matching Gross Sheets to the TOP when searching
-      const sortedPages = [...pages].sort((a, b) => {
-        if (!searchQuery) return (a.createdAt || 0) - (b.createdAt || 0);
-        const aMatch = pageMatchesSearch(a, searchQuery) ? 1 : 0;
-        const bMatch = pageMatchesSearch(b, searchQuery) ? 1 : 0;
-        if (aMatch !== bMatch) return bMatch - aMatch;
-        return (a.createdAt || 0) - (b.createdAt || 0);
-      });
+      // Ensure valid selectedBatchId
+      if (!selectedBatchId || !page.batches.some(b => b.id === selectedBatchId)) {
+        selectedBatchId = page.batches.length > 0 ? page.batches[page.batches.length - 1].id : null;
+      }
 
-      // Populate Top Gross Sheet Dropdown & Step 2 Gross Sheet Dropdown
-      const topSelect = document.getElementById('topSheetSelect');
-      const tlSelect = document.getElementById('tlSheetSelect');
-      topSelect.innerHTML = '';
-      tlSelect.innerHTML = '';
-
-      const matchedPages = [];
-      sortedPages.forEach(p => {
-        const isMatch = searchQuery ? pageMatchesSearch(p, searchQuery) : false;
-        if (isMatch) matchedPages.push(p);
-        const label = formatSheetOptionText(p, isMatch);
-
-        const opt1 = document.createElement('option');
-        opt1.value = p.id;
-        opt1.textContent = label;
-        topSelect.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = p.id;
-        opt2.textContent = label;
-        tlSelect.appendChild(opt2);
-      });
-      topSelect.value = page.id;
-      tlSelect.value = page.id;
-
-      // Show matching quick-tap pills when searching
-      const searchRow = document.getElementById('searchResultsRow');
-      if (searchQuery) {
-        searchRow.classList.remove('hidden');
-        searchRow.innerHTML = '';
-        if (matchedPages.length === 0) {
-          searchRow.innerHTML = '<span style="color:var(--danger); font-weight:700;">No matching Gross Sheet found.</span>';
-        } else {
-          const lbl = document.createElement('span');
-          lbl.innerHTML = '<b>Matches:</b>';
-          searchRow.appendChild(lbl);
-          matchedPages.forEach(mp => {
-            const b = document.createElement('button');
-            b.className = 'btn ' + (mp.id === page.id ? 'btn-active' : '');
-            b.style.padding = '3px 8px';
-            b.style.fontSize = '11px';
-            const latest = getBatchesList(mp).slice(-1)[0];
-            b.textContent = latest ? `${mp.name} (${latest.orderNo})` : mp.name;
-            b.onclick = () => switchPage(mp.id);
-            searchRow.appendChild(b);
-          });
-        }
+      // Batch Dropdown
+      const selectEl = document.getElementById('tlBatchSelect');
+      selectEl.innerHTML = '';
+      if (page.batches.length === 0) {
+        selectEl.innerHTML = '<option value="">-- Add Master Carton Qty first --</option>';
       } else {
-        searchRow.classList.add('hidden');
-        searchRow.innerHTML = '';
+        page.batches.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = `${b.orderNo} | Batch: ${b.batchCode} (Qty: ${b.masterQty})`;
+          selectEl.appendChild(opt);
+        });
+        selectEl.value = selectedBatchId;
       }
 
-      const batches = getBatchesList(page);
-      const runs = getRunsList(page);
-
-      if (!selectedBatchId || !batches.some(b => b.id === selectedBatchId)) {
-        selectedBatchId = batches.length > 0 ? batches[batches.length - 1].id : null;
-      }
-
+      // Render Batch Table
       const bBody = document.getElementById('batchTableBody');
       bBody.innerHTML = '';
-      let sheetOrderTotal = 0;
+      let sheetMasterTotal = 0;
       let sheetGrossedTotal = 0;
-      let sheetPallets = 0;
-      let sheetHasPallet = false;
 
-      batches.forEach((b, idx) => {
-        const grossed = runs.filter(r => r.batchId === b.id).reduce((s, r) => s + r.qty, 0);
-        const pct = b.orderQty > 0 ? ((grossed / b.orderQty) * 100).toFixed(1) : '0.0';
-        sheetOrderTotal += Number(b.orderQty) || 0;
+      page.batches.forEach((b, idx) => {
+        const grossed = page.runs.filter(r => r.batchId === b.id).reduce((s, r) => s + r.qty, 0);
+        const pct = b.masterQty > 0 ? ((grossed / b.masterQty) * 100).toFixed(1) : '0.0';
+        sheetMasterTotal += b.masterQty;
         sheetGrossedTotal += grossed;
-        if (Number(b.ctnPerPallet) > 0) { sheetPallets += grossed / Number(b.ctnPerPallet); sheetHasPallet = true; }
-        const iName = b.itemName || page.name || '-';
 
         const tr = document.createElement('tr');
         tr.dataset.id = b.id;
         if (b.id === selectedBatchId) tr.classList.add('selected-row');
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td>${escapeHtml(entryDate(b))}</td>
           <td>${escapeHtml(b.time)}</td>
-          <td class="text-left" style="font-weight:700;">${escapeHtml(iName)}</td>
           <td class="bold-blue">${escapeHtml(b.orderNo)}</td>
-          <td class="bold-blue">${Number(b.orderQty).toLocaleString()}</td>
+          <td>${Number(b.orderQty).toLocaleString()}</td>
           <td>${escapeHtml(b.packingType)}</td>
+          <td>${escapeHtml(b.stdVal)}</td>
           <td>${escapeHtml(b.grossWeight)}</td>
           <td>${escapeHtml(b.batchCode)}</td>
+          <td class="bold-blue">${b.masterQty.toLocaleString()}</td>
           <td class="bold-green">${grossed.toLocaleString()}</td>
           <td class="bold-green">${pct}%</td>
-          <td class="bold-blue">${fmtPallets(grossed, b.ctnPerPallet)}<span class="pallet-sub">${b.ctnPerPallet ? palletBreakdown(grossed, b.ctnPerPallet) + ' (@' + b.ctnPerPallet + ')' : ''}</span></td>
           <td>
             <button class="act-btn sel-btn" onclick="selectBatch('${b.id}')">Select</button>
-            <button class="act-btn edit-btn" onclick="openEditBatch('${b.id}')">Edit</button>
-            <button class="act-btn del-btn" onclick="deleteBatch('${b.id}')">Delete</button>
+            <button class="act-btn edit-btn" onclick="openEditBatch(${idx})">Edit</button>
+            <button class="act-btn del-btn" onclick="deleteBatch(${idx})">Delete</button>
           </td>
         `;
         bBody.appendChild(tr);
       });
 
-      const sheetPct = sheetOrderTotal > 0 ? ((sheetGrossedTotal / sheetOrderTotal) * 100) : 0;
+      const sheetPct = sheetMasterTotal > 0 ? ((sheetGrossedTotal / sheetMasterTotal) * 100) : 0;
       document.getElementById('sheetProgressText').textContent =
-        `${sheetGrossedTotal.toLocaleString()} / ${sheetOrderTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)` +
-        (sheetHasPallet ? ` | 🧱 ${(Math.round(sheetPallets * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} Pallets` : '');
+        `${sheetGrossedTotal.toLocaleString()} / ${sheetMasterTotal.toLocaleString()} Ctns (${sheetPct.toFixed(1)}%)`;
 
       const barEl = document.getElementById('sheetProgressBar');
       barEl.style.width = `${Math.min(100, sheetPct).toFixed(1)}%`;
@@ -1778,44 +1135,46 @@
       renderBatchHighlights();
       updateRunPreview();
 
+      // Render Running Numbers Table
       const rBody = document.getElementById('runningTableBody');
       rBody.innerHTML = '';
-      runs.forEach((r, idx) => {
-        const b = batches.find(x => x.id === r.batchId);
-        const batchLabel = b ? `${b.itemName || page.name} | ${b.orderNo} (${b.batchCode})` : '-';
-        const pct = (b && b.orderQty > 0) ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
-        const shiftVal = r.shift || '-';
+      page.runs.forEach((r, idx) => {
+        const b = page.batches.find(x => x.id === r.batchId);
+        const batchLabel = b ? `${b.orderNo} (${b.batchCode})` : '-';
+        const pct = (b && b.masterQty > 0) ? ((r.qty / b.masterQty) * 100).toFixed(1) : '0.0';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td>${escapeHtml(entryDate(r))}</td>
           <td>${escapeHtml(r.time)}</td>
-          <td><span class="shift-pill">${escapeHtml(shiftVal)}</span></td>
           <td class="bold-blue">${escapeHtml(batchLabel)}</td>
           <td class="text-left" style="font-weight:700;">${escapeHtml(r.tlName)}</td>
-          <td><b>${r.fromNo}</b> - <b>${r.toNo}</b></td>
+          <td><b>${r.fromNo}</b> සිට <b>${r.toNo}</b> දක්වා</td>
           <td class="bold-green">${r.qty.toLocaleString()}</td>
-          <td class="bold-blue">${fmtPallets(r.qty, b && b.ctnPerPallet)}<span class="pallet-sub">${b && b.ctnPerPallet ? palletBreakdown(r.qty, b.ctnPerPallet) : ''}</span></td>
           <td class="bold-green">${pct}%</td>
           <td>
-            <button class="act-btn edit-btn" onclick="openEditRun('${r.id}')">Edit</button>
-            <button class="act-btn del-btn" onclick="deleteRun('${r.id}')">Delete</button>
+            <button class="act-btn edit-btn" onclick="openEditRun(${idx})">Edit</button>
+            <button class="act-btn del-btn" onclick="deleteRun(${idx})">Delete</button>
           </td>
         `;
         rBody.appendChild(tr);
       });
 
-      const orderSummaries = getOrderSummaries();
-      const allOrderQty = orderSummaries.reduce((s, o) => s + o.orderQty, 0);
-      const allGrossed = orderSummaries.reduce((s, o) => s + o.grossedQty, 0);
-      const allPct = allOrderQty > 0 ? ((allGrossed / allOrderQty) * 100).toFixed(1) : '0.0';
+      // All Sheets Grand Total
+      let allMaster = 0;
+      let allGrossed = 0;
+      state.pages.forEach(p => {
+        allMaster += p.batches.reduce((s, b) => s + b.masterQty, 0);
+        allGrossed += p.runs.reduce((s, r) => s + r.qty, 0);
+      });
+      const allPct = allMaster > 0 ? ((allGrossed / allMaster) * 100).toFixed(1) : '0.0';
       document.getElementById('grandTotalDisplay').textContent =
-        `All Gross Sheets: ${allGrossed.toLocaleString()} / ${allOrderQty.toLocaleString()} Order Qty Grossed (${allPct}%)`;
+        `All Gross Sheets: ${allGrossed.toLocaleString()} / ${allMaster.toLocaleString()} Master Cartons Grossed (${allPct}%)`;
 
       if (currentMainTab === 'summary') renderSummary();
     }
 
+    /* Bottom Main Tabs */
     function switchMainTab(tab) {
       currentMainTab = tab;
       document.getElementById('sheetsView').classList.toggle('hidden', tab !== 'sheets');
@@ -1825,66 +1184,63 @@
       if (tab === 'summary') renderSummary();
     }
 
+    /* Gross Summary: one card per Gross Sheet (sheet + order + packing) */
     function getOrderSummaries() {
       const map = {};
-      getPagesList().forEach(page => {
-        const batches = getBatchesList(page);
-        const runs = getRunsList(page);
-        batches.forEach(b => {
-          const key = b.orderNo.trim().toUpperCase();
-          if (!map[key]) {
-            map[key] = {
-              key,
+      state.pages.forEach((page, pIdx) => {
+        page.batches.forEach(b => {
+          const orderKey = b.orderNo.trim().toUpperCase();
+          const gkey = pIdx + '|' + orderKey + '|' + (b.packingType || '').trim().toUpperCase();
+          if (!map[gkey]) {
+            map[gkey] = {
+              key: orderKey,
               orderNo: b.orderNo.trim(),
-              itemNames: new Set(),
-              orderQty: Number(b.orderQty) || 0,
+              sheetName: page.name,
+              pageIndex: pIdx,
+              packingType: (b.packingType || '').trim(),
+              orderQty: 0,
+              masterQty: 0,
               grossedQty: 0,
-              pallets: 0,
-              palletMissing: false,
-              packingTypes: new Set(),
+              stds: new Set(),
               grossWeights: new Set(),
-              teamLeaders: {},
-              sheets: {}
+              teamLeaders: {}
             };
           }
-          const iName = (b.itemName || page.name || '').trim();
-          if (iName) map[key].itemNames.add(iName);
-          if (Number(b.orderQty) > 0) map[key].orderQty = Number(b.orderQty);
-          if (b.packingType) map[key].packingTypes.add(b.packingType);
-          if (b.grossWeight) map[key].grossWeights.add(b.grossWeight);
+          const g = map[gkey];
+          if (Number(b.orderQty) > 0) g.orderQty = Number(b.orderQty);
+          g.masterQty += Number(b.masterQty) || 0;
+          if (b.stdVal) g.stds.add(b.stdVal);
+          if (b.grossWeight) g.grossWeights.add(b.grossWeight);
 
-          const bPer = Number(b.ctnPerPallet) || 0;
-          const bGrossed = runs.filter(r => r.batchId === b.id).reduce((a, r) => a + r.qty, 0);
-          if (bPer > 0) map[key].pallets += bGrossed / bPer;
-          else if (bGrossed > 0) map[key].palletMissing = true;
-
-          runs.filter(r => r.batchId === b.id).forEach(r => {
-            map[key].grossedQty += r.qty;
-            map[key].sheets[page.name] = (map[key].sheets[page.name] || 0) + r.qty;
-            if (!map[key].teamLeaders[r.tlName]) {
-              map[key].teamLeaders[r.tlName] = { qty: 0, pallets: 0, ranges: [] };
-            }
-            map[key].teamLeaders[r.tlName].qty += r.qty;
-            if (bPer > 0) map[key].teamLeaders[r.tlName].pallets += r.qty / bPer;
-            const sh = r.shift ? ` (${r.shift})` : '';
-            map[key].teamLeaders[r.tlName].ranges.push(`${r.fromNo}-${r.toNo}${sh}`);
+          page.runs.filter(r => r.batchId === b.id).forEach(r => {
+            g.grossedQty += r.qty;
+            const tlKey = (r.tlName || '').trim().toUpperCase();
+            if (!g.teamLeaders[tlKey]) g.teamLeaders[tlKey] = { name: r.tlName.trim(), qty: 0, ranges: [] };
+            g.teamLeaders[tlKey].qty += r.qty;
+            g.teamLeaders[tlKey].ranges.push(`${r.fromNo}-${r.toNo}`);
           });
         });
       });
       return Object.values(map);
     }
 
+    function uniqueOrders(groups) {
+      const seen = {};
+      groups.forEach(g => { if (!seen[g.key]) seen[g.key] = { key: g.key, orderNo: g.orderNo }; });
+      return Object.values(seen);
+    }
+
     function renderSummary() {
-      const orders = getOrderSummaries();
+      const groups = getOrderSummaries();
+      const orders = uniqueOrders(groups);
       const filterSelect = document.getElementById('summaryOrderFilter');
       const prevVal = filterSelect.value || 'ALL';
 
       filterSelect.innerHTML = '<option value="ALL">All Orders (' + orders.length + ')</option>';
       orders.forEach(o => {
-        const iLabel = [...o.itemNames].join(', ');
         const opt = document.createElement('option');
         opt.value = o.key;
-        opt.textContent = iLabel ? `${o.orderNo} — ${iLabel}` : o.orderNo;
+        opt.textContent = o.orderNo;
         filterSelect.appendChild(opt);
       });
 
@@ -1903,10 +1259,9 @@
       chipsEl.appendChild(allBtn);
 
       orders.forEach(o => {
-        const iLabel = [...o.itemNames].join(', ');
         const chip = document.createElement('button');
         chip.className = 'btn ' + (activeFilter === o.key ? 'btn-active' : '');
-        chip.textContent = iLabel ? `${iLabel} (${o.orderNo})` : o.orderNo;
+        chip.textContent = o.orderNo;
         chip.onclick = () => { filterSelect.value = o.key; renderSummary(); };
         chipsEl.appendChild(chip);
       });
@@ -1914,7 +1269,8 @@
       const grid = document.getElementById('summaryGrid');
       grid.innerHTML = '';
 
-      const filtered = activeFilter === 'ALL' ? orders : orders.filter(o => o.key === activeFilter);
+      const filtered = (activeFilter === 'ALL' ? groups : groups.filter(g => g.key === activeFilter))
+        .slice().sort((a, b) => a.pageIndex - b.pageIndex);
 
       if (filtered.length === 0) {
         grid.innerHTML = '<div class="order-card" style="text-align:center; color:#64748b;">No entries found in any Gross Sheet yet.</div>';
@@ -1922,49 +1278,38 @@
       }
 
       filtered.forEach(o => {
-        const pctRaw = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100) : 0;
-        const pctBar = Math.min(100, pctRaw);
-        const remaining = Math.max(0, o.orderQty - o.grossedQty);
-        const isDone = pctRaw >= 100;
-        const itemTitle = [...o.itemNames].join(', ') || '-';
+        const masterPctRaw = o.masterQty > 0 ? ((o.grossedQty / o.masterQty) * 100) : 0;
+        const masterPctBar = Math.min(100, masterPctRaw);
+        const orderPctRaw = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100) : 0;
+        const remainingMaster = Math.max(0, o.masterQty - o.grossedQty);
+        const isDone = masterPctRaw >= 100;
 
         const tlHtml = Object.entries(o.teamLeaders)
-          .map(([name, info]) => {
-            const tlPct = o.orderQty > 0 ? ((info.qty / o.orderQty) * 100).toFixed(1) : '0.0';
-            const tlPlt = info.pallets > 0 ? ` | 🧱 ${fmtNum2(info.pallets)} Plt` : '';
-            return `• <b>${escapeHtml(name)}</b>: ${info.qty} Ctns (${tlPct}%)${tlPlt} [No: ${escapeHtml(info.ranges.join(', '))}]`;
+          .map(([k, info]) => {
+            const name = info.name;
+            const tlPct = o.masterQty > 0 ? ((info.qty / o.masterQty) * 100).toFixed(1) : '0.0';
+            return `• <b>${escapeHtml(name)}</b>: ${info.qty} Ctns (${tlPct}%) [No: ${escapeHtml(info.ranges.join(', '))}]`;
           })
           .join('<br>') || 'No Team Leader entries yet';
-
-        const sheetHtml = Object.entries(o.sheets)
-          .map(([sName, q]) => `${escapeHtml(sName)}: <b>${q}</b>`)
-          .join(' | ') || 'None';
 
         const card = document.createElement('div');
         card.className = 'order-card';
         card.innerHTML = `
           <div class="order-card-head">
             <div>
-              <div class="sum-item-title">🍃 ${escapeHtml(itemTitle)}</div>
-              <div class="sum-order-title">📦 Order No: ${escapeHtml(o.orderNo)}</div>
+              <div class="order-badge">📦 Order: ${escapeHtml(o.orderNo)}</div>
+              <div style="font-size:12px; font-weight:700; color:#475569; margin-top:2px;">📄 ${escapeHtml(o.sheetName)}${o.packingType ? ' — ' + escapeHtml(o.packingType) : ''}</div>
             </div>
-            <span class="pct-badge ${isDone ? 'pct-done' : ''}">${pctRaw.toFixed(1)}%</span>
+            <span class="pct-badge ${isDone ? 'pct-done' : ''}">${masterPctRaw.toFixed(1)}%</span>
           </div>
-          <div style="font-size:11px; font-weight:700; color:#475569;">Order Qty Progress (${o.grossedQty.toLocaleString()} / ${o.orderQty.toLocaleString()})</div>
+          <div style="font-size:11px; font-weight:700; color:#475569;">Master Carton Qty Progress (${o.grossedQty} / ${o.masterQty})</div>
           <div class="progress-bg">
-            <div class="progress-fill ${isDone ? 'done' : ''}" style="width: ${pctBar.toFixed(1)}%"></div>
-          </div>
-          <div class="pallet-box">
-            <div>
-              <div class="pl-label">🧱 PALLETS (GROSSED)</div>
-              ${o.palletMissing ? '<div class="pl-sub" style="text-align:left;">⚠️ Ctns per Pallet missing in some orders</div>' : ''}
-            </div>
-            <div class="pl-val">${o.pallets > 0 ? fmtNum2(o.pallets) : '-'}</div>
+            <div class="progress-fill ${isDone ? 'done' : ''}" style="width: ${masterPctBar.toFixed(1)}%"></div>
           </div>
           <div class="stat-row">
             <div>
-              <div class="stat-label">ORDER QTY</div>
-              <div class="stat-val">${o.orderQty.toLocaleString()}</div>
+              <div class="stat-label">MASTER QTY</div>
+              <div class="stat-val">${o.masterQty.toLocaleString()}</div>
             </div>
             <div>
               <div class="stat-label">GROSSED</div>
@@ -1972,12 +1317,12 @@
             </div>
             <div>
               <div class="stat-label">REMAINING</div>
-              <div class="stat-val" style="color:${remaining === 0 ? 'var(--green)' : '#d97706'};">${remaining.toLocaleString()}</div>
+              <div class="stat-val" style="color:${remainingMaster === 0 ? 'var(--green)' : '#d97706'};">${remainingMaster.toLocaleString()}</div>
             </div>
           </div>
           <div class="meta-tags">
-            <div><b>Packing:</b> ${escapeHtml([...o.packingTypes].join(', '))} | <b>GW:</b> ${escapeHtml([...o.grossWeights].join(', '))}</div>
-            <div><b>Sheets:</b> ${sheetHtml}</div>
+            <div><b>Order Qty:</b> ${o.orderQty.toLocaleString()} Ctns (<b>${orderPctRaw.toFixed(1)}%</b> completed)</div>
+            <div><b>Packing:</b> ${escapeHtml(o.packingType)} | <b>S.T.D.:</b> ${escapeHtml([...o.stds].join(', '))} | <b>GW:</b> ${escapeHtml([...o.grossWeights].join(', '))}</div>
             <div style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1;">
               <b>Team Leaders:</b><br>${tlHtml}
             </div>
@@ -1988,17 +1333,18 @@
     }
 
     function shareSummary() {
-      const orders = getOrderSummaries();
+      const groups = getOrderSummaries();
       const filterVal = document.getElementById('summaryOrderFilter').value;
-      const list = filterVal === 'ALL' ? orders : orders.filter(o => o.key === filterVal);
+      const list = (filterVal === 'ALL' ? groups : groups.filter(g => g.key === filterVal))
+        .slice().sort((a, b) => a.pageIndex - b.pageIndex);
       if (list.length === 0) { alert('No summary data to share.'); return; }
 
-      let text = `📊 *GROSS SUMMARY*\n📅 Date: ${prefs.date}\n------------------------\n`;
+      let text = `📊 *GROSS SUMMARY*\n📅 Date: ${state.date}\n------------------------\n`;
       list.forEach(o => {
-        const pct = o.orderQty > 0 ? ((o.grossedQty / o.orderQty) * 100).toFixed(1) : '0.0';
-        text += `🍃 *${[...o.itemNames].join(', ')}*\n📦 *Order: ${o.orderNo}*\n• Order Qty: ${o.orderQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n${o.pallets > 0 ? '• 🧱 Pallets: ' + fmtNum2(o.pallets) + '\n' : ''}• Remaining: ${Math.max(0, o.orderQty - o.grossedQty)}\n`;
-        Object.entries(o.teamLeaders).forEach(([name, info]) => {
-          text += `  - ${name}: ${info.qty} Ctns (${info.ranges.join(', ')})\n`;
+        const pct = o.masterQty > 0 ? ((o.grossedQty / o.masterQty) * 100).toFixed(1) : '0.0';
+        text += `📦 *Order: ${o.orderNo}*\n📄 ${o.sheetName}${o.packingType ? ' — ' + o.packingType : ''}\n• Master Carton Qty: ${o.masterQty}\n• Grossed: ${o.grossedQty} (${pct}%)\n• Order Qty: ${o.orderQty}\n`;
+        Object.values(o.teamLeaders).forEach(info => {
+          text += `  - ${info.name}: ${info.qty} Ctns (${info.ranges.join(', ')})\n`;
         });
         text += `\n`;
       });
@@ -2011,19 +1357,17 @@
     }
 
     function generateSummaryText() {
-      const page = getActivePage();
-      const batches = getBatchesList(page);
-      const runs = getRunsList(page);
+      const page = state.pages[state.activePage];
       let text = `📦 *GROSS WEIGHT MONITORING (${page.name})*\n`;
-      text += `📅 Date: ${prefs.date}\n`;
+      text += `📅 Date: ${state.date} | 🕒 Shift: ${state.shift}\n`;
       text += `--------------------------------\n`;
-      batches.forEach((b, i) => {
-        const bRuns = runs.filter(r => r.batchId === b.id);
-        const grossed = bRuns.reduce((s, r) => s + r.qty, 0);
-        const pct = b.orderQty > 0 ? ((grossed / b.orderQty) * 100).toFixed(1) : '0.0';
-        text += `${i + 1}. *${b.itemName || page.name}* | Order: ${b.orderNo} | Batch: ${b.batchCode} | Order Qty: ${b.orderQty} | Grossed: *${grossed} (${pct}%)*\n`;
-        bRuns.forEach(r => {
-          text += `   • [${r.shift || '-'}] ${r.tlName}: ${r.fromNo}-${r.toNo} (${r.qty} Ctns)\n`;
+      page.batches.forEach((b, i) => {
+        const runs = page.runs.filter(r => r.batchId === b.id);
+        const grossed = runs.reduce((s, r) => s + r.qty, 0);
+        const pct = b.masterQty > 0 ? ((grossed / b.masterQty) * 100).toFixed(1) : '0.0';
+        text += `${i + 1}. Order: ${b.orderNo} | Batch: ${b.batchCode} | Master Qty: ${b.masterQty} | Grossed: *${grossed} (${pct}%)*\n`;
+        runs.forEach(r => {
+          text += `   • ${r.tlName}: ${r.fromNo}-${r.toNo} (${r.qty} Ctns)\n`;
         });
       });
       return text;
@@ -2044,19 +1388,16 @@
     }
 
     function exportExcel() {
-      const page = getActivePage();
-      const batches = getBatchesList(page);
-      const runs = getRunsList(page);
-      let csv = 'Date,Sheet,Item Name,Order No,Order Qty,Packing Type,Gross Weight,Batch Code,Shift,Team Leader Name,Running From,Running To,Grossed Qty,% of Order Qty\n';
-      batches.forEach(b => {
-        const bRuns = runs.filter(r => r.batchId === b.id);
-        const iName = b.itemName || page.name;
-        if (bRuns.length === 0) {
-          csv += `"${entryDate(b)}","${page.name}","${iName}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.grossWeight}","${b.batchCode}","","","","",0,0%\n`;
+      const page = state.pages[state.activePage];
+      let csv = 'Date,Shift,Sheet,Order No,Order Qty,Packing Type,S.T.D.,Gross Weight,Batch Code,Master Carton Qty,Team Leader Name,Running From,Running To,Grossed Qty,% of Master Qty\n';
+      page.batches.forEach(b => {
+        const runs = page.runs.filter(r => r.batchId === b.id);
+        if (runs.length === 0) {
+          csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}",${b.masterQty},"","","",0,0%\n`;
         } else {
-          bRuns.forEach(r => {
-            const pct = b.orderQty > 0 ? ((r.qty / b.orderQty) * 100).toFixed(1) : '0.0';
-            csv += `"${entryDate(r)}","${page.name}","${iName}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.grossWeight}","${b.batchCode}","${r.shift || ''}","${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
+          runs.forEach(r => {
+            const pct = b.masterQty > 0 ? ((r.qty / b.masterQty) * 100).toFixed(1) : '0.0';
+            csv += `"${state.date}","${state.shift}","${page.name}","${b.orderNo}",${b.orderQty},"${b.packingType}","${b.stdVal}","${b.grossWeight}","${b.batchCode}",${b.masterQty},"${r.tlName}",${r.fromNo},${r.toNo},${r.qty},${pct}%\n`;
           });
         }
       });
@@ -2064,17 +1405,17 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Gross_Report_${page.name}_${prefs.date}.csv`;
+      a.download = `Gross_Report_${page.name}_${state.date}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function backupData() {
-      const blob = new Blob([JSON.stringify(dbData, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Gross_Report_Backup_${prefs.date}.json`;
+      a.download = `Gross_Report_Backup_${state.date}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2091,7 +1432,7 @@
       }[m]));
     }
 
-    initApp();
+    loadState();
   </script>
 </body>
 </html>
